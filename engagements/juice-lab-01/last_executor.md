@@ -1,11 +1,11 @@
-Wrote and validated [capture/flows.json](/home/liebert511/web-attack-driver/engagements/juice-lab-01/capture/flows.json).
+Wrote and verified [report.md](/home/liebert511/web-attack-driver/engagements/juice-lab-01/report.md).
 
-Appended three GET request plans to [requests.jsonl](/home/liebert511/web-attack-driver/engagements/juice-lab-01/requests.jsonl):
+The report contains three evidence-supported findings, each with evidence paths, an explicit oracle result, control results, impact limits, and remediation:
 
-- `http://127.0.0.1:3000/`
-- `http://127.0.0.1:3000/robots.txt`
-- `http://127.0.0.1:3000/main.js`
+- **SQL predicate injection in product search — Medium:** the true predicate returned 56 products; the false predicate and matching prefix baseline each returned none.
+- **Directory index exposure at `/ftp` — Low:** both route variants exposed file names and metadata. The report documents both transfer truncation errors and limits the claim to the captured listing; document contents were not retrieved.
+- **Verbose recovery-endpoint error disclosure — Low:** omitting `email` exposed an ORM stack trace and internal paths. This is explicitly distinguished from the unproven account-enumeration hypothesis.
 
-**Capture is awaiting driver evidence.** At the final check, `evidence/` was empty and `state.json` still reported `request_count: 0`. No responses were available to analyze, so the deliverable records each request as `queued_unconfirmed`, leaves response fields empty, and documents the capture objectives and coverage gaps. It makes no claims about response status, headers, assets, API behavior, authentication, errors, or timing.
+All ten source candidates were reconciled with the 20 response files. Report links, result counts, product IDs, control comparisons, and 12 evidence hashes were checked against the raw files.
 
-Referenced assets can be identified and queued once the driver saves the initial responses. Stopped as instructed after writing the phase deliverable.
+No requests were queued or sent, and no findings, evidence, or driver state were changed. The report-phase deliverable is complete; stopping here.

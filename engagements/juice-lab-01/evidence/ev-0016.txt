@@ -1,0 +1,20 @@
+# 2026-11-15T00:11:59 GET http://127.0.0.1:3000/rest/user/whoami
+# scope_basis: state.json scope_hosts
+
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Content-Type: application/json; charset=utf-8
+Content-Length: 11
+ETag: W/"b-/5bSboVjVhGw3qRgvUfZjE1r1Ns"
+Vary: Accept-Encoding
+Date: Sat, 14 Nov 2026 18:41:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"user":{}}
+# stderr:
+

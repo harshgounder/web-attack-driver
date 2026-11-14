@@ -1,1 +1,17 @@
 [2026-11-14T23:58:34] executor rc=0 dur=82.9s
+[2026-11-15T00:05:28] executor rc=0 dur=309.2s
+[2026-11-15T00:09:08] executor rc=0 dur=219.7s
+[2026-11-15T00:11:32] executor rc=0 dur=144.0s
+[2026-11-15T00:12:56] executor rc=1 dur=51.6s
+[2026-11-15T00:12:56] stderr tail: : "http://shop.spreadshirt.com/juiceshop"}}, {"url": "http://shop.spreadshirt.de/juiceshop", "in_scope": false, "evidence"
+coverage_gaps ["Imported shared and lazy chunks are not captured; their endpoints and configured hostServer remain unavailable.", "Dynamic notification fetch destination comes from ctf.systemWideNotifications.url in uncaptured configuration response.", "Generic params and opaque forwarded bodies are not server parameter schemas; names_complete is false throughout.", "Recycles.save and user erasure payload names unavailable in captured callers.", "Asset paths sourced from response data (product images, slideshow imagePath), configuration and runtime expressions cannot be fully enumerated.", "Socket.IO transport methods/query fields are bundled capabilities, not observed traffic.", "Only GET /, /robots.txt and /main.js have captured responses; no negative auth, server role, alternate method, validation, timing or error tests performed."]
+counts {"endpoint_method_entries": 131, "observed_responses": 3, "client_routes": 45, "application_http_calls": 94, "unresolved_http_calls": 3, "external_references": 33}
+parameters_convention "Path placeholders are analyst-assigned descriptive names. Query/body names come from captured client construction. Lists are not a server schema; requiredness remains unknown."
+
+ERROR: This content was flagged for possible cybersecurity risk. If this seems wrong, try rephrasing your request. If you’re doing authorized security work that requires more cyber permissive safeguards, apply for Daybreak access via https://platform.openai.com/settings/organization/status-and-access before retrying.
+ERROR: This content was flagged for possible cybersecurity risk. If this seems wrong, try rephrasing your request. If you’re doing authorized security work that requires more cyber permissive safeguards, apply for Daybreak access via https://platform.openai.com/settings/organization/status-and-access before retrying.
+tokens used
+31,154
+
+[2026-11-15T00:14:27] critic rc=0 dur=90.7s
+[2026-11-15T00:17:10] executor rc=0 dur=162.8s

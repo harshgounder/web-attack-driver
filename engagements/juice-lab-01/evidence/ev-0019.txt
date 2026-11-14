@@ -1,0 +1,21 @@
+# 2026-11-15T00:12:03 GET http://127.0.0.1:3000/robots.txt
+# scope_basis: state.json scope_hosts
+
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Content-Type: text/plain; charset=utf-8
+Content-Length: 28
+ETag: W/"1c-8HgF6mNyhsSFK0pascC9uB0wjX0"
+Vary: Accept-Encoding
+Date: Sat, 14 Nov 2026 18:42:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+User-agent: *
+Disallow: /ftp
+# stderr:
+
