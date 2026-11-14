@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "phase": "capture",
+  "status": "awaiting_driver_evidence",
+  "capture_complete": false,
+  "generated_at": "2026-11-14T18:28:24.469644+00:00",
+  "target": "http://127.0.0.1:3000",
+  "scope": {
+    "source": "scope.txt",
+    "allowed_hosts": [
+      "127.0.0.1"
+    ],
+    "minimum_request_interval_seconds": 1.5,
+    "hard_request_cap": 200,
+    "methods_planned": [
+      "GET"
+    ],
+    "destructive_methods_authorized": false
+  },
+  "inputs_read": {
+    "scope.txt": "Read in full",
+    "state.json": "Read in full; phase capture, request_count 0, max_requests 200",
+    "capture/": "Enumerated; initially empty",
+    "evidence/": "Enumerated; empty at initial and final checks"
+  },
+  "execution": {
+    "mechanism": "Append-only requests.jsonl; execution and raw response capture delegated to the external driver",
+    "planned_request_count": 3,
+    "driver_reported_request_count": 0,
+    "responses_observed": 0,
+    "network_requests_executed_by_executor": 0,
+    "rate_limit_note": "Plans do not specify scheduling; driver must enforce scope rate and cumulative cap."
+  },
+  "flows": [
+    {
+      "id": "public-001",
+      "request_plan_line": 1,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/",
+        "headers": {},
+        "body": ""
+      },
+      "discovery_basis": "Required public entry point",
+      "execution_status": "queued_unconfirmed",
+      "response": null,
+      "evidence_files": [],
+      "observations": [],
+      "response_teaches": null,
+      "capture_objectives": [
+        "Record HTTP status, redirect chain if provided, all response headers, and exact HTML body evidence.",
+        "Extract literal script, stylesheet, manifest, icon, image, preload, and other asset references; resolve relative URLs against the document URL.",
+        "Identify observed application bootstrap, base URL, inline configuration, public navigation, and any exposed endpoint strings."
+      ],
+      "limitations": [
+        "No raw driver response exists in evidence/ at time of capture; status, headers, body, timing, and behavior are unknown."
+      ]
+    },
+    {
+      "id": "public-002",
+      "request_plan_line": 2,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/robots.txt",
+        "headers": {},
+        "body": ""
+      },
+      "discovery_basis": "Required public entry point",
+      "execution_status": "queued_unconfirmed",
+      "response": null,
+      "evidence_files": [],
+      "observations": [],
+      "response_teaches": null,
+      "capture_objectives": [
+        "Record status, content type, headers, and body; verify whether the response is robots syntax, an error, or an application fallback.",
+        "Extract literal User-agent, Allow, Disallow, and Sitemap directives if present; treat directives as discovery hints, not authorization."
+      ],
+      "limitations": [
+        "No raw driver response exists in evidence/ at time of capture; status, headers, body, timing, and behavior are unknown."
+      ]
+    },
+    {
+      "id": "public-003",
+      "request_plan_line": 3,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/main.js",
+        "headers": {},
+        "body": ""
+      },
+      "discovery_basis": "User-requested candidate bundle path; not yet established by HTML evidence",
+      "execution_status": "queued_unconfirmed",
+      "response": null,
+      "evidence_files": [],
+      "observations": [],
+      "response_teaches": null,
+      "capture_objectives": [
+        "Record status, content type, headers, and body; do not assume this guessed bundle name exists.",
+        "If JavaScript is returned, extract referenced chunks, assets, source-map declarations, routes, API URLs, authentication and state-handling code with evidence locations.",
+        "Compare with home-page script references before concluding this is the application bundle."
+      ],
+      "limitations": [
+        "No raw driver response exists in evidence/ at time of capture; status, headers, body, timing, and behavior are unknown."
+      ]
+    }
+  ],
+  "referenced_assets": [],
+  "observations": [
+    {
+      "fact": "No response evidence is available for the queued requests.",
+      "basis": "evidence/ contains no files; state.json request_count remains 0.",
+      "interpretation": "Execution has not been confirmed; no conclusions about target availability or application behavior can be drawn."
+    }
+  ],
+  "coverage_gaps": [
+    "Home-page response and referenced asset graph are unavailable.",
+    "robots.txt existence, contents, and discovered paths are unknown.",
+    "main.js existence and actual application bundle names are unknown.",
+    "API, authentication, client state, response headers, errors, caching, and timing have no response evidence."
+  ],
+  "next_steps_after_driver_capture": [
+    "Read every raw response in full and associate it with its request plan line.",
+    "Populate response metadata and precise evidence-backed observations for each flow.",
+    "Extract referenced asset URLs from observed HTML, CSS, JavaScript, and manifests; append in-scope GET plans while deduplicating and respecting the request budget.",
+    "Repeat evidence-backed asset discovery until the public reference graph is covered or explicitly record the remaining budget or scope limitation.",
+    "Keep external references as observations only; do not request hosts outside 127.0.0.1."
+  ],
+  "findings": []
+}
