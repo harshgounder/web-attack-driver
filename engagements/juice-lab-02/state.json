@@ -5,7 +5,7 @@
     "127.0.0.1"
   ],
   "created": "2026-11-15T00:37:45",
-  "phase": "inventory",
+  "phase": "hypothesis",
   "request_count": 3,
   "max_requests": 200,
   "findings": [],
@@ -14,6 +14,11 @@
       "at": "2026-11-15T00:39:18",
       "event": "phase_complete",
       "phase": "capture"
+    },
+    {
+      "at": "2026-11-15T00:45:11",
+      "event": "phase_complete",
+      "phase": "inventory"
     }
   ]
 }

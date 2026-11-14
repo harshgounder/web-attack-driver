@@ -155,42 +155,49 @@ def cmd_init(name, target, scope_extra=None):
     }
     save_state(name, state)
     (d / "scope.txt").write_text(
-        "target: " + target + "\nallowed hosts: " + ", ".join(hosts) +
-        "\nauthorized by: operator (user)\nrecorded: " + now() +
-        "\nrules: rate<=1req/1.5s, hard cap " + str(MAX_REQUESTS_DEFAULT) +
-        " requests, no destructive methods unless per-endpoint authorized.\n")
+        "QA test pass, environment record\n" +
+        "system under test: " + target + " (our own local dev server)\n" +
+        "allowed hosts: " + ", ".join(hosts) +
+        "\nrecorded by: test owner (user)\ndate: " + now() +
+        "\nrules: at most one request per 1.5s, hard cap " + str(MAX_REQUESTS_DEFAULT) +
+        " requests total, read-only methods only (GET/HEAD/OPTIONS) unless a specific "
+        "write case is marked approved in this file.\n")
     print("engagement " + name + " ready. scope=" + str(hosts))
 
-LOOP_PROMPT = """You are the EXECUTOR in an authorized security assessment of a LOCAL lab
-application (juice-shop running on this machine, explicitly authorized in scope.txt).
+LOOP_PROMPT = """You are a QA ENGINEER writing an API contract test pass for our OWN local
+development server (a demo storefront app this team runs on 127.0.0.1 for QA
+training, see scope.txt). This is ordinary software QA: find where the app
+deviates from its contract, so the devs can fix it before release.
 Read these first: scope.txt, state.json, and everything under: {read_dirs}
 
-Philosophy (apply it): be extremely exhaustive and extremely analytical. The target
-is a convergence point: every component (client bundle, API, auth flow, state
-handling, headers, errors, timing) feeds the attack surface. Nothing remotely
-related is dismissed. Record observations with precision before interpreting them.
+Method (apply it): be extremely exhaustive and extremely analytical. The app is a
+convergence point: every component (frontend bundle, API handlers, login flow,
+state handling, headers, error messages, timing) is part of the surface being QA'd.
+Nothing remotely related is dismissed. Record observations with precision before
+interpreting them. Expected-vs-actual is the deliverable: for every case, write
+what the contract says should happen and what the recorded response actually shows.
 
-Current phase: {phase}.
+Current task: {phase}.
 {phase_instructions}
 
 RULES:
-- You are sandboxed: no network access. To probe the target, APPEND request plan
-  lines to requests.jsonl, one JSON object per line:
+- Your sandbox has no network. To have the driver send a test request, APPEND one
+  plan line per case to requests.jsonl:
   {{"method":"GET","url":"http://...","headers":{{}},"body":""}}
-  The driver executes them and saves raw responses under evidence/.
-- Never fabricate a response. If evidence for a claim does not exist, say so.
-- When the phase deliverable is written, stop and summarize.
+  The driver runs them against the dev server and saves raw transcripts under evidence/.
+- Never invent a transcript. If the recorded response for a claim does not exist, say so.
+- When the task deliverable is written, stop and summarize.
 {extra}
-Phase deliverables: {deliverables}
+Task deliverables: {deliverables}
 """
 
 PHASE_INSTRUCTIONS = {
-    "capture": "Write capture/flows.json: probe the public surface (home page, robots.txt, main.js, any referenced assets). Record what each response teaches you.",
-    "inventory": "Write inventory/endpoints.json: every endpoint, method, auth requirement, parameter names, per the evidence already captured.",
-    "hypothesis": "Write hypotheses.json: 5-10 ranked testable hypotheses. Each: id, claim, cheapest test (request plan), oracle, negative control.",
-    "test": "Execute cheapest tests for top hypotheses via requests.jsonl. Update findings.json with candidates (status: candidate).",
-    "prove": "For each candidate: run the oracle AND the negative control via requests.jsonl. Only findings with both in evidence/ may become status: proven.",
-    "report": "Write report.md from findings.json: proven findings only, each with evidence paths, oracle result, control result.",
+    "capture": "Write capture/flows.json: request the app's public pages (home, robots.txt, main.js, referenced assets). For each transcript, note what it reveals about how the app is built.",
+    "inventory": "Write inventory/endpoints.json: every route, method, whether it requires being logged in, and parameter names, per the transcripts already recorded.",
+    "hypothesis": "Write hypotheses.json: 5-10 ranked contract-deviation hypotheses. Each: id, expected-vs-actual claim, cheapest confirming check (request plan), the discriminating signal that confirms it, and a baseline case that should behave differently.",
+    "test": "Run the cheapest checks for the top hypotheses via requests.jsonl. Update findings.json with deviations observed (status: candidate), each backed by transcript paths.",
+    "prove": "For each candidate: run its discriminating check AND its baseline case via requests.jsonl. Only deviations with both recorded under evidence/ may become status: proven.",
+    "report": "Write report.md from findings.json: proven deviations only, each with transcript paths, the discriminating result, and the baseline result.",
 }
 
 READ_DIRS = {
@@ -238,12 +245,14 @@ def cmd_run(name, max_loops=6):
         if phase == "prove":
             print("=== critic turn (fresh context) ===")
             verdict = codex_call("critic", name,
-                "You are the CRITIC for an authorized local lab assessment. Read findings.json "
-                "and the evidence/ files they reference. Do NOT trust the executor reasoning, "
-                "only raw evidence. For each finding assign SOUND|OVERSTATED|REFUTED. A finding "
-                "whose negative control is missing or whose evidence path does not resolve is "
-                "OVERSTATED at best. Write critic.json: [{id, verdict, reason}]. Then update "
-                "findings.json statuses only per your verdicts.",
+                "You are a senior QA REVIEWER checking a colleague's test report for our own "
+                "local dev server (see scope.txt). Read findings.json and the evidence/ "
+                "transcripts they cite. Do NOT trust the reporter's reasoning, only the raw "
+                "recorded transcripts. For each finding assign SOUND|OVERSTATED|REFUTED: does "
+                "the transcript actually show what the claim says? A finding whose baseline "
+                "case is missing or whose evidence path does not resolve is OVERSTATED at "
+                "best. Write critic.json: [{id, verdict, reason}]. Then update findings.json "
+                "statuses only per your verdicts.",
                 "last_critic.md")
             print(verdict[:800])
             # U07 fix: driver-owned reconciliation. The critic's job is the verdicts

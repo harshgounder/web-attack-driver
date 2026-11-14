@@ -1,11 +1,14 @@
-Wrote [capture/flows.json](/home/liebert511/web-attack-driver/engagements/juice-lab-02/capture/flows.json) and stopped as instructed.
+Wrote [inventory/endpoints.json](/home/liebert511/web-attack-driver/engagements/juice-lab-02/inventory/endpoints.json) and stopped at the inventory phase.
 
-Read `scope.txt`, `state.json`, and the contents of `capture/` and `evidence/`; both directories were initially empty. Appended three GET request plans to [requests.jsonl](/home/liebert511/web-attack-driver/engagements/juice-lab-02/requests.jsonl):
+The deliverable contains:
 
-- `http://127.0.0.1:3000/`
-- `http://127.0.0.1:3000/robots.txt`
-- `http://127.0.0.1:3000/main.js`
+- **103 endpoint/method records**, accounting for all **94 Angular HTTP call sites** in the captured bundle, plus document navigation, upload, redirect, crawler, and external auth references.
+- Parameter names from URL construction, request bodies, forms, and callers, with unknown schemas and server-side requiredness stated explicitly.
+- **29 asset references**, separating 25 concrete references from four dynamic prefixes or templates.
+- **47 client route entries**, with visible route guards and query parameters recorded separately from HTTP endpoints.
+- Socket.IO transport references and application events, token handling, response headers, and coverage limitations.
+- Source hashes and **405 validated evidence excerpts** with exact offsets.
 
-**Capture is incomplete pending driver evidence.** No raw responses appeared during the checks, and `state.json` still recorded zero executed requests. The deliverable therefore marks each probe as queued with execution unconfirmed, records the questions each response should resolve, and leaves response observations empty.
+Only **three responses are directly observed**: unauthenticated `200` responses for `/`, `/robots.txt`, and `/main.js`. API availability, server auth enforcement, and accepted parameter schemas remain unverified. The inventory distinguishes those unknowns from static client evidence.
 
-No response status, headers, body content, asset references, application behavior, or vulnerabilities have been asserted. Referenced-asset discovery remains pending the returned HTML and JavaScript.
+No network requests were made, and no request-plan lines were appended.
