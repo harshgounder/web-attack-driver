@@ -117,9 +117,20 @@ def execute_request(name, req):
     ev_dir = d / "evidence"
     ev_dir.mkdir(exist_ok=True)
     eid = "ev-" + str(s["request_count"]).zfill(4)
+    # U08: record the exact outgoing request (headers included) so any
+    # header-based test (F07 style) is verifiable from the evidence file alone.
+    req_lines = [method + " " + url + " HTTP/1.1"]
+    for h, v in (req.get("headers") or {}).items():
+        req_lines.append(h + ": " + v)
+    if req.get("body"):
+        req_lines.append("")
+        req_lines.append(str(req["body"]))
+    req_block = "\n".join(req_lines)
     (ev_dir / (eid + ".txt")).write_text(
         "# " + now() + " " + method + " " + url +
-        "\n# scope_basis: state.json scope_hosts\n\n" + r.stdout +
+        "\n# scope_basis: state.json scope_hosts" +
+        "\n# ---- outgoing request (exact, driver-issued) ----\n" + req_block +
+        "\n# ---- raw response ----\n\n" + r.stdout +
         "\n# stderr:\n" + r.stderr + "\n")
     return {"id": eid, "evidence": "evidence/" + eid + ".txt",
             "response_head": r.stdout[:1200]}
