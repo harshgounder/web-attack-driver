@@ -17,6 +17,8 @@ Usage:
   python3 driver.py status <name>
 """
 import json, subprocess, sys, time, urllib.parse, pathlib, datetime
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import visual
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXEC_MODEL = "gpt-6.1-sol"
@@ -140,6 +142,44 @@ def gate_missing(name, phase):
     d = eng_dir(name)
     return [a for a in GATE_ARTIFACTS.get(phase, []) if not (d / a).exists()]
 
+def run_visual_oracles(name):
+    """U10: for findings tagged visual with a visual_expectation, capture the page
+    and let luna judge whether the expectation is visible. Appends luna's verdict
+    to the finding as visual_oracle result."""
+    d = eng_dir(name)
+    fp = d / "findings.json"
+    if not fp.exists():
+        return 0
+    fdata = json.loads(fp.read_text())
+    flist = fdata if isinstance(fdata, list) else fdata.get("findings", [])
+    vis_dir = d / "evidence" / "visual"
+    vis_dir.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for fitem in flist:
+        if not isinstance(fitem, dict) or not fitem.get("visual"):
+            continue
+        fid = str(fitem.get("id", "vis"))
+        url = fitem.get("visual_url") or load_state(name).get("target", "")
+        expect = fitem.get("visual_expectation", "")
+        if not expect:
+            continue
+        png = vis_dir / (fid + ".png")
+        try:
+            visual.shot(url, png)
+            verdict = visual.luna_ask([png],
+                "Visual QA on our own local dev server. Expected UI state: "
+                + expect + " Is the expected state visible in this screenshot? "
+                "Answer VISIBLE, NOT_VISIBLE, or UNCLEAR, then one sentence why.")
+            fitem["visual_oracle"] = {"evidence": "evidence/visual/" + fid + ".png",
+                                      "luna_verdict": verdict[:400]}
+            n += 1
+            logline(name, "U10 visual oracle " + fid + ": " + verdict[:80].replace("\n", " "))
+        except Exception as e:
+            logline(name, "U10 visual oracle failed for " + fid + ": " + repr(e))
+    if n:
+        fp.write_text(json.dumps(fdata, indent=2))
+    return n
+
 # ---------------- commands ----------------
 def cmd_init(name, target, scope_extra=None):
     d = ROOT / "engagements" / name
@@ -243,6 +283,9 @@ def cmd_run(name, max_loops=6):
             print("  gate: still missing " + str(missing) + "; another loop")
             continue
         if phase == "prove":
+            nv = run_visual_oracles(name)
+            if nv:
+                print("  U10: " + str(nv) + " visual oracle(s) run via luna")
             print("=== critic turn (fresh context) ===")
             verdict = codex_call("critic", name,
                 "You are a senior QA REVIEWER checking a colleague's test report for our own "

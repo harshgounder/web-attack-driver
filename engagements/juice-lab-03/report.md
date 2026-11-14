@@ -1,41 +1,45 @@
 # Local storefront API QA report
 
-Target: `http://127.0.0.1:3000`  
-Report date: 2026-11-15  
-Source of finding selection: `findings.json`, reconciled with the recorded responses under `evidence/`.
+**Target:** `http://127.0.0.1:3000`  
+**Environment:** team-owned local development/training server  
+**Report basis:** `findings.json`, checked against the saved driver transcripts through `evidence/ev-0048.txt`  
+**Result:** two proven response-content deviations against the proposed QA invariants recorded in `findings.json`; **no violation of an approved application contract is established**.
 
-## Result and interpretation
+## Contract basis and evidence boundary
 
-Two findings are included: **F02, internal stack/path disclosure in unknown-path error JSON**, and **F03, internal property-access text in anonymous address/card errors**. Both have `status: proven` in `findings.json`; the driver-applied review in `critic.json` supports these narrow response-content claims. Each is supported by discriminating responses and separate baseline responses. F01 has `status: overstated` and is excluded from the finding set: the recordings establish HTTP 500 for synthetic unknown routes, but do not establish an approved unknown-route status contract.
+`scope.txt` defines the allowed host, request pacing, request cap and permitted methods. It does not supply an application API contract, common error schema, release/debug policy or latency requirement. `findings.json` explicitly labels the expectations for F02 and F03 as proposed QA invariants. This report preserves that qualification: the response contents and differences from recorded controls are proven; whether those differences violate an approved release requirement remains unestablished.
 
-**Contract qualification:** No application API specification or approved release error policy was supplied. `scope.txt` defines execution authorization, host, method, rate and request-count limits; it does not define public error schemas. Each expectation below is explicitly the proposed QA invariant recorded in `findings.json`. The response-content differences are proven observations against those expectations. Approval of these expectations as release requirements, production exposure and broader exploitability are not established by this pass.
+Only F02 and F03, marked `proven` in `findings.json`, are included as findings. F01 is marked `overstated` and is excluded as an established incorrect-status defect. Its observed 500 responses remain relevant evidence for F02, but the 404 response for a missing product in a registered handler does not establish the required status for an unregistered route.
 
-## Evidence reviewed and reconciliation
+The review loaded `scope.txt`, `state.json`, all of `findings.json`, and every file under `findings/` and `evidence/`. `findings/` is empty. There are 48 saved transcripts, consistent with `state.json`'s request count of 48. All 41 saved-file hashes in the existing findings manifest match, and all 28 finding evidence excerpts match their cited lines. Each transcript's request, response status, headers, saved body and stderr section was inspected programmatically; JSON responses were decoded. Large frontend resources were loaded as saved text, not executed in a browser.
 
-Read `scope.txt`, `state.json`, `findings.json`, and all 41 transcript files, `evidence/ev-0001.txt` through `evidence/ev-0041.txt`. The `findings/` directory contains no files. All transcripts were read and parsed programmatically for their recorded outgoing request, response status, headers, body and stderr; all JSON response bodies decoded successfully. This is selected recorded-case coverage, not exhaustive runtime coverage of the storefront.
+### Fresh-response reconciliation
 
-`state.json` records phase `report` and 41 requests. Several summary fields in `findings.json` still describe 34 transcripts, zero proven findings and seven queued cases without responses. These summaries conflict with its individual finding statuses and with the current evidence. The seven planned verification requests now have matching recorded outgoing requests and responses in `ev-0035.txt`–`ev-0041.txt`, as mapped below. None of those seven responses is missing. The report uses those fresh recordings rather than repeating the stale pending-response statements.
+The findings file still calls W01–W07 `queued_not_observed`, with null transcript references. Fresh responses now exist. Their exact recorded methods, URLs and headers match those pending case definitions; their decoded JSON bodies match the corresponding V-series responses. The table below resolves the stale metadata using actual transcripts, without modifying `findings.json`.
 
-The original `requests.jsonl` is absent at report time. Case-to-transcript mapping therefore uses `findings.json.pending_cases` and exact request matching in the driver-issued transcripts, not an independently inspected queue file. This report pass sent no requests and queued no additional cases. The 17 cited excerpts in `findings.json` match their stated transcript lines, and all 34 hashes in its historical evidence manifest match the existing files.
+All seven requests are `GET`, have an empty request body and specify `Accept: application/json`. Their outgoing request sections contain no `Authorization` or `Cookie` header. All seven responses have `Content-Type: application/json; charset=utf-8`, and all saved stderr sections are empty. Each path below is relative to the report directory and the target origin above.
 
-## F02 — Unknown-path error JSON discloses server stacks and filesystem paths
+| Case | Role | Request path | Expected under the recorded QA expectation | Actual recorded result | Fresh transcript |
+|---|---|---|---|---|---|
+| W01 | F02 discriminating | `/rest/qa-contract-missing-20261115` | Controlled error without stack or internal filesystem paths; proposed 404 status is not an established contract | 500; `error.message` identifies the unexpected REST path; `error.stack` contains internal source and dependency locations | [ev-0042](evidence/ev-0042.txt), request line 4, status line 8, message line 23, stack line 24 |
+| W02 | Availability comparator; not a finding | `/rest/user/whoami` | Registered route responds normally without identifying an authenticated user | 200; `{"user":{}}` | [ev-0043](evidence/ev-0043.txt), request line 4, status line 8, body line 22 |
+| W03 | F02 discriminating | `/api/qa-contract-missing-20261115` | Controlled error without stack or internal filesystem paths; proposed 404 status is not an established contract | 500; `error.message` identifies the unexpected API path; `error.stack` contains internal source and dependency locations | [ev-0044](evidence/ev-0044.txt), request line 4, status line 8, message line 23, stack line 24 |
+| W04 | F02 baseline | `/api/Products/999999999` | Controlled not-found JSON without stack or internal paths, if the product remains absent | 404; `{"message":"Not Found","errors":[]}`; no stack or filesystem path | [ev-0045](evidence/ev-0045.txt), request line 4, status line 8, body line 22 |
+| W05 | F03 discriminating | `/api/Addresss` | Deny missing authentication with 401/403, intentional authentication-required text and no internal property-access message | 401; `{"status":"error","message":"Cannot read properties of undefined (reading 'data')"}`; no private records | [ev-0046](evidence/ev-0046.txt), request line 4, status line 8, body line 22 |
+| W06 | F03 discriminating | `/api/Cards` | Same proposed authentication-error expectation as W05 | 401; identical error body to W05; no private records | [ev-0047](evidence/ev-0047.txt), request line 4, status line 8, body line 22 |
+| W07 | F02 and F03 baseline | `/rest/user/authentication-details/` | Intentional 401 missing-credentials response without stacks, filesystem paths or undefined-property text | 401; `error.code: "credentials_required"`, `error.message: "No Authorization header was found"`; none of the discriminating detail appears | [ev-0048](evidence/ev-0048.txt), request line 4, status line 8, body lines 21–31 |
 
-**Status:** Proven response-content observation; included from `findings.json` F02.
+The fresh driver labels run from `2026-11-15T01:47:37` through `2026-11-15T01:47:46`. Those labels are reproduced as recorded; they do not include a timezone suffix. Response `Date` headers run from `Sat, 14 Nov 2026 20:17:37 GMT` through `20:17:46 GMT`. These timestamps are not request-duration measurements.
 
-**Expected behavior and basis:** The proposed release-facing error-minimization invariant says API error responses should provide a stable public error code/message and omit stack traces, local build paths, dependency internals and source line numbers. The development server's intended debug policy is unspecified. This finding concerns the presence of internal error details, independently of the correctness of HTTP 500 versus 404.
+## F02 — Unknown-path error JSON exposes server stacks and filesystem paths
 
-**Request conditions:** GET requests with `Accept: application/json`, empty body, and no recorded `Authorization` or `Cookie` headers. All paths below use the target origin above.
+**Status:** proven response-content disclosure and difference from controlled-error baselines. Approved release/debug-policy violation is not established.
 
-| Case and role | Request path | Expected under recorded QA invariant | Recorded actual result | Transcript |
-| --- | --- | --- | --- | --- |
-| V01, discriminating | `/rest/qa-contract-missing-20261115` | Controlled public error without stack/internal paths. | `500 Internal Server Error`; JSON `error.message` is `Unexpected path: /rest/qa-contract-missing-20261115`; `error.stack` contains local build and dependency frames. | [evidence/ev-0035.txt](evidence/ev-0035.txt), request line 4, status line 8, message line 23, stack line 24. |
-| V03, discriminating | `/api/qa-contract-missing-20261115` | Controlled public error without stack/internal paths. | `500 Internal Server Error`; JSON `error.message` is `Unexpected path: /api/qa-contract-missing-20261115`; `error.stack` contains local build and dependency frames. | [evidence/ev-0037.txt](evidence/ev-0037.txt), request line 4, status line 8, message line 23, stack line 24. |
-| V04, error baseline | `/api/Products/999999999` | Controlled missing-product JSON without stack/internal paths; reconsider absence if a record is returned. | `404 Not Found`; exactly `{"message":"Not Found","errors":[]}`; no stack or `/juice-shop/` path. | [evidence/ev-0038.txt](evidence/ev-0038.txt), request line 4, status line 8, body line 22. |
-| V07, error baseline | `/rest/user/authentication-details/` | Deliberate missing-credentials JSON without stack/internal paths. | `401 Unauthorized`; `error.code: credentials_required`, `error.message: No Authorization header was found`; no stack or `/juice-shop/` path. | [evidence/ev-0041.txt](evidence/ev-0041.txt), request line 4, status line 8, body lines 21–32. |
+### Expected versus actual
 
-All four responses have `Content-Type: application/json; charset=utf-8`. V01, V03 and V07 record `Transfer-Encoding: chunked`; V04 records `Content-Length: 35`. These framing differences are observations, not additional findings.
+**Expected:** the proposed release-facing error-minimization invariant in `findings.json` says API errors should expose a stable public code/message and omit stack traces, local build paths, dependency internals and source line numbers. No policy establishing whether this development server should emit debug stacks was supplied.
 
-**Discriminating result:** The decoded `error.stack` in both synthetic-route responses includes these exact frames, among others:
+**Actual:** anonymous GET requests to both synthetic paths return HTTP 500 JSON containing `error.stack`. The saved stack text includes all of these locations:
 
 ```text
 /juice-shop/build/routes/angular.js:18:18
@@ -45,40 +49,93 @@ All four responses have `Content-Type: application/json; charset=utf-8`. V01, V0
 /juice-shop/build/lib/insecurity.js:218:5
 ```
 
-**Baseline result and inference:** Both baseline handlers return JSON errors without stacks or these paths. The difference demonstrates that internal stack/path material is present in the synthetic-route responses and absent from these controlled-error examples. Different handlers do not establish an identical schema requirement or the correct status for unknown routes. The disclosure claim does not depend on either assumption.
+These are excerpts of the decoded `error.stack` string, not server-side files inspected during this report. The JSON field is recorded at line 24 in both fresh discriminating transcripts, [ev-0042](evidence/ev-0042.txt) and [ev-0044](evidence/ev-0044.txt). The respective messages at line 23 are exactly:
 
-**Recorded reproduction:** REST-path responses appear in [ev-0025](evidence/ev-0025.txt), [ev-0030](evidence/ev-0030.txt) and [ev-0035](evidence/ev-0035.txt). API-path responses appear in [ev-0026](evidence/ev-0026.txt), [ev-0031](evidence/ev-0031.txt) and [ev-0037](evidence/ev-0037.txt). Every execution records 500 JSON with the corresponding `Unexpected path` message and stack frames. Historical independent error controls are [ev-0015](evidence/ev-0015.txt), the product 404, and [ev-0005](evidence/ev-0005.txt), the missing-credentials 401. Repeated affected requests are reproduction evidence; the separate error controls provide the baselines.
+```text
+Unexpected path: /rest/qa-contract-missing-20261115
+Unexpected path: /api/qa-contract-missing-20261115
+```
 
-**Observed consequence and limits:** A caller without recorded credentials receives internal filesystem and handler/dependency locations from this local server. No production deployment, secret disclosure, file-read capability or subsequent compromise is demonstrated. Exact public error codes and release policy remain unspecified.
+### Discriminating result and baseline result
 
-## F03 — Anonymous saved-address and card errors expose undefined-property text
+- **Discriminating W01/W03:** [ev-0042](evidence/ev-0042.txt) and [ev-0044](evidence/ev-0044.txt) contain the stack field, `/juice-shop/` filesystem paths and source locations in anonymous error responses.
+- **Baseline W04:** [ev-0045](evidence/ev-0045.txt) returns HTTP 404 with the complete body `{"message":"Not Found","errors":[]}`. It contains no stack or local filesystem path. The response itself establishes that the selected product is absent in this execution.
+- **Baseline W07:** [ev-0048](evidence/ev-0048.txt) returns HTTP 401 with a structured `UnauthorizedError`, `credentials_required` and an intentional missing-Authorization message. It contains no stack or local filesystem path.
 
-**Status:** Proven response-content observation; included from `findings.json` F03.
+The difference being reported is the presence of server implementation detail in the unknown-path JSON, compared with its absence in the two recorded controlled errors. Both baselines are actual failing requests. They demonstrate error responses that omit the detail; they use different handlers and statuses and do not establish a universal server schema or unknown-route status requirement.
 
-**Expected behavior and basis:** The proposed public authentication-error invariant says missing authentication should return 401/403, omit private records, and describe the authentication requirement without internal object-property exception text. No common error-schema specification was supplied.
+### Recorded reproduction history
 
-**Request conditions:** GET requests with `Accept: application/json`, empty body, and no recorded `Authorization` or `Cookie` headers. The spelling `/api/Addresss` below is the exact tested path.
+Every transcript in a row below records the stated result for the same request path. Repetitions corroborate the observation; the distinct controlled-error requests supply the baselines.
 
-| Case and role | Request path | Expected under recorded QA invariant | Recorded actual result | Transcript |
-| --- | --- | --- | --- | --- |
-| V05, discriminating | `/api/Addresss` | Deny anonymous access with 401/403, no private records, and intentional authentication-required text without property-access internals. | `401 Unauthorized`; exactly `{"status":"error","message":"Cannot read properties of undefined (reading 'data')"}`; no address records. | [evidence/ev-0039.txt](evidence/ev-0039.txt), request line 4, status line 8, body line 22. |
-| V06, discriminating | `/api/Cards` | Deny anonymous access with 401/403, no private records, and intentional authentication-required text without property-access internals. | `401 Unauthorized`; the same exact JSON error as V05; no card records. | [evidence/ev-0040.txt](evidence/ev-0040.txt), request line 4, status line 8, body line 22. |
-| V07, authentication-error baseline | `/rest/user/authentication-details/` | Deny anonymous access with intentional missing-credentials text and no private records. | `401 Unauthorized`; `error.code: credentials_required`, `error.message: No Authorization header was found`, `error.name: UnauthorizedError`, `error.status: 401`; no user records or undefined-property text. | [evidence/ev-0041.txt](evidence/ev-0041.txt), request line 4, status line 8, body lines 21–32. |
+| Request path | Earlier case IDs and transcripts | Fresh case and transcript | Expected / actual across the listed executions |
+|---|---|---|---|
+| `/rest/qa-contract-missing-20261115` | R01 [ev-0025](evidence/ev-0025.txt); T01 [ev-0030](evidence/ev-0030.txt); V01 [ev-0035](evidence/ev-0035.txt) | W01 [ev-0042](evidence/ev-0042.txt) | Proposed omission of stack/internal paths / 500 JSON with `error.stack` and the listed internal locations in all four |
+| `/api/qa-contract-missing-20261115` | R02 [ev-0026](evidence/ev-0026.txt); T02 [ev-0031](evidence/ev-0031.txt); V03 [ev-0037](evidence/ev-0037.txt) | W03 [ev-0044](evidence/ev-0044.txt) | Proposed omission of stack/internal paths / 500 JSON with `error.stack` and the listed internal locations in all four |
+| `/api/Products/999999999` | D02 [ev-0015](evidence/ev-0015.txt); V04 [ev-0038](evidence/ev-0038.txt) | W04 [ev-0045](evidence/ev-0045.txt) | Controlled not-found response without internal paths / 404 with `message: "Not Found"`, `errors: []`, no stack or filesystem path in all three |
+| `/rest/user/authentication-details/`, no credentials | A01 [ev-0005](evidence/ev-0005.txt); V07 [ev-0041](evidence/ev-0041.txt) | W07 [ev-0048](evidence/ev-0048.txt) | Controlled missing-credentials response without stack/internal paths / 401 `credentials_required`, no stack or filesystem path in all three |
 
-All three responses have `Content-Type: application/json; charset=utf-8`. Both collection errors record `Content-Length: 83` and `ETag: W/"53-mKFj8fyPGCWbBPeaV9vgGrkABh0"`; the baseline records `Transfer-Encoding: chunked`.
+**Observed effect:** callers without supplied credentials receive the application's internal filesystem layout, handler locations, dependency paths and source line numbers. Each affected route has four recorded reproductions. The evidence establishes neither production exposure nor exploitability, and contains no server logs or supplied debug-policy requirement.
 
-**Discriminating result:** The address and card endpoints deny access, but their public `message` describes reading the internal property `data` from an undefined value. Both affected bodies contain only `status` and `message` and return no private records.
+## F03 — Anonymous address/card denials expose undefined-property text
 
-**Baseline result and inference:** With the same absence of recorded credentials, the authentication-details endpoint also denies access with 401, while deliberately identifying the missing authorization header. This supports the narrow error-text comparison. It does not require the two handlers to use identical JSON envelopes. The observed denial and absence of private records satisfy those parts of the QA expectation; the deviation is confined to message content.
+**Status:** proven denial-response text and difference from the missing-credentials baseline. Authorization bypass and a mandatory common error schema are not established.
 
-**Recorded reproduction:** Address responses appear in [ev-0007](evidence/ev-0007.txt), [ev-0032](evidence/ev-0032.txt) and [ev-0039](evidence/ev-0039.txt). Card responses appear in [ev-0008](evidence/ev-0008.txt), [ev-0033](evidence/ev-0033.txt) and [ev-0040](evidence/ev-0040.txt). Every execution records 401 with the same property-access JSON. The historical independent missing-credentials baseline is [ev-0005](evidence/ev-0005.txt), reproduced in [ev-0041](evidence/ev-0041.txt).
+### Expected versus actual
 
-**Observed consequence and limits:** The error message exposes implementation terminology and fails to explain the authentication precondition. No authorization bypass, private-record disclosure or actual thrown server exception is established. There is no authenticated collection-success transcript, ownership comparison or server log establishing a root cause; none is invented here.
+**Expected:** the proposed public authentication-error invariant in `findings.json` says a request lacking authentication should receive 401/403 with an intentional authentication-required message and no internal object-property exception text. No approved common error-schema specification was supplied.
 
-## Supporting control and coverage boundaries
+**Actual:** requests to `/api/Addresss` and `/api/Cards`, without Authorization or Cookie headers, both return HTTP 401 and this complete saved JSON body:
 
-V02, `GET /rest/user/whoami` with `Accept: application/json` and no recorded credentials, expects a working registered REST route with an empty anonymous identity. [evidence/ev-0036.txt](evidence/ev-0036.txt) records `200 OK`, `Content-Type: application/json; charset=utf-8`, `Content-Length: 11`, and exactly `{"user":{}}` at line 22. This is a registered-route availability control, not an unknown-route contract or a replacement for the error baselines above.
+```json
+{"status":"error","message":"Cannot read properties of undefined (reading 'data')"}
+```
 
-The broader recordings contain frontend resources, search, identity/header cases and cache-validator cases. They are not promoted to additional findings. Static bundle content and successful resource delivery do not prove browser execution, login correctness or state-transition behavior. No valid authenticated session, role/ownership boundary, expiry/logout flow, write flow or complete endpoint inventory was exercised in the evidence used for this report.
+The affected path is spelled `/api/Addresss` in both the request and evidence; it has not been normalized to a different route. The fresh bodies appear at line 22 of [ev-0046](evidence/ev-0046.txt) and [ev-0047](evidence/ev-0047.txt). Both responses have `Content-Length: 83` and the same ETag. Their decoded bodies are identical, and neither contains private records.
 
-Transcripts have second-resolution timestamps, not request durations. No latency contract or timing deviation is established; rounded timestamps cannot verify exact 1.5-second pacing. Recorded transfer headers and decoded text bodies do not establish original wire framing or Content-Length conformance. These limits do not weaken the directly recorded JSON-content comparisons, but prevent broader release certification.
+### Discriminating result and baseline result
+
+**Discriminating W05/W06:** both collection denials contain the exact internal property-access wording above. Their 401 status satisfies the denial-status part of the proposed invariant; the message is the deviation being reported.
+
+**Baseline W07:** the equally unauthenticated request to `/rest/user/authentication-details/` returns HTTP 401 with this complete saved JSON body in [ev-0048](evidence/ev-0048.txt):
+
+```json
+{
+  "error": {
+    "message": "No Authorization header was found",
+    "name": "UnauthorizedError",
+    "code": "credentials_required",
+    "status": 401,
+    "inner": {
+      "message": "No Authorization header was found"
+    }
+  }
+}
+```
+
+The baseline describes the missing authentication precondition and contains no undefined-property text. Matching anonymous request conditions and matching 401 statuses make the message difference directly observable. The different route/handler means the baseline does not prove that every endpoint must use its exact schema.
+
+### Recorded reproduction history
+
+| Request path | Earlier case IDs and transcripts | Fresh case and transcript | Expected / actual across the listed executions |
+|---|---|---|---|
+| `/api/Addresss` | P01 [ev-0007](evidence/ev-0007.txt); T03 [ev-0032](evidence/ev-0032.txt); V05 [ev-0039](evidence/ev-0039.txt) | W05 [ev-0046](evidence/ev-0046.txt) | Deny with intentional missing-authentication text / 401 with the exact undefined-`data` message, no private records, in all four |
+| `/api/Cards` | P02 [ev-0008](evidence/ev-0008.txt); T04 [ev-0033](evidence/ev-0033.txt); V06 [ev-0040](evidence/ev-0040.txt) | W06 [ev-0047](evidence/ev-0047.txt) | Deny with intentional missing-authentication text / 401 with the exact undefined-`data` message, no private records, in all four |
+| `/rest/user/authentication-details/`, no credentials | A01 [ev-0005](evidence/ev-0005.txt); V07 [ev-0041](evidence/ev-0041.txt) | W07 [ev-0048](evidence/ev-0048.txt) | Intentional missing-credentials denial / 401 `credentials_required` and `No Authorization header was found`, without undefined-property text, in all three |
+
+**Observed effect:** the public denial text describes internal object access instead of the missing authentication precondition. This can misdirect clients or support interpreting the response. Each affected collection has four recorded reproductions. The transcripts do not demonstrate that an exception was actually thrown internally, that an authenticated collection works, or that access control can be bypassed. No authenticated collection baseline or account-boundary comparison exists in the recorded evidence.
+
+## Coverage and limits of the verdict
+
+The 48 transcripts cover selected public resources, API denials, synthetic identity headers, search inputs and a positive search control, product identifiers, seven frontend dependency deliveries, challenge-key filtering, unknown paths, conditional main-bundle retrieval and the repeated comparison cases above. The passing/comparison observations do not add proven deviations to F02 or F03.
+
+All components remain relevant to QA, but the available evidence supports different levels of conclusion:
+
+- **Frontend delivery and execution:** saved HTML, JavaScript and CSS responses permit availability/content inspection. No browser execution, rendering, lazy-module execution or end-to-end interaction is recorded. Static client behavior does not prove corresponding server behavior.
+- **Login and state handling:** no valid login, valid authenticated identity, token expiry, logout, role transition or cross-account state test is recorded. Write cases were not approved in `scope.txt`. Denial responses do not certify the complete login or state contract.
+- **Headers:** recorded responses include `Access-Control-Allow-Origin: *`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Feature-Policy: payment 'self'` and `X-Recruiting`. These observations lack an approved header contract and a credentialed/private-response comparison; no separate header deviation is proven.
+- **Errors:** F02 and F03 report exact saved response content. Handler implementation, server logs and intended development/release configuration are not supplied. Cross-handler baselines are comparators rather than a common-schema specification.
+- **Timing and transcript fidelity:** driver labels and HTTP Date headers have second resolution and provide no per-request durations. No latency or timing deviation is established. Saved transcripts combine response headers with decoded text bodies; they do not independently prove original wire framing, compressed lengths or Content-Length compliance. Rounded timestamps cannot certify precise 1.5-second pacing.
+- **Completeness:** reviewing all supplied transcripts is not exhaustive runtime coverage of the application or the previously inventoried endpoints/assets. Untested behavior is unverified. No response is invented or inferred for an unexecuted scenario. The seven W-series cases formerly described as pending now have the explicit recorded mappings above.
+
+This report-only pass sent no requests and appended no request plans. The deliverable is `report.md`; the source findings, state and evidence are retained unchanged.

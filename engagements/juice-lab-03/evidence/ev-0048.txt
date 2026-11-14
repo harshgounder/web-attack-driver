@@ -1,0 +1,33 @@
+# 2026-11-15T01:47:46 GET http://127.0.0.1:3000/rest/user/authentication-details/
+# scope_basis: state.json scope_hosts
+# ---- outgoing request (exact, driver-issued) ----
+GET http://127.0.0.1:3000/rest/user/authentication-details/ HTTP/1.1
+Accept: application/json
+# ---- raw response ----
+
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Content-Type: application/json; charset=utf-8
+Vary: Accept-Encoding
+Date: Sat, 14 Nov 2026 20:17:46 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{
+  "error": {
+    "message": "No Authorization header was found",
+    "name": "UnauthorizedError",
+    "code": "credentials_required",
+    "status": 401,
+    "inner": {
+      "message": "No Authorization header was found"
+    }
+  }
+}
+# stderr:
+

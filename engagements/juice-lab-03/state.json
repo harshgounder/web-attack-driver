@@ -6,7 +6,7 @@
   ],
   "created": "2026-11-15T01:03:24",
   "phase": "done",
-  "request_count": 41,
+  "request_count": 48,
   "max_requests": 200,
   "findings": [],
   "log": [
@@ -37,6 +37,16 @@
     },
     {
       "at": "2026-11-15T01:23:26",
+      "event": "phase_complete",
+      "phase": "report"
+    },
+    {
+      "at": "2026-11-15T01:49:04",
+      "event": "phase_complete",
+      "phase": "prove"
+    },
+    {
+      "at": "2026-11-15T01:51:41",
       "event": "phase_complete",
       "phase": "report"
     }

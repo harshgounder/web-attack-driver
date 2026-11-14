@@ -1,10 +1,12 @@
-Wrote [report.md](/home/liebert511/web-attack-driver/engagements/juice-lab-03/report.md) with the two findings marked proven in `findings.json`:
+Wrote [report.md](/home/liebert511/web-attack-driver/engagements/juice-lab-03/report.md) from `findings.json`, checked against all **48 recorded transcripts**.
 
-- **F02:** Unknown-path error JSON exposes server stack traces and internal filesystem paths.
-- **F03:** Anonymous address/card requests return internal undefined-property text in their 401 errors.
+The report includes the two proven response-content findings:
 
-Each finding includes the expected behavior and its basis, exact recorded results, discriminating requests, separate baselines, transcript paths, reproduction history, and evidence limits. F01 is excluded because the recordings do not establish the claimed unknown-route status contract.
+- **F02:** anonymous unknown-path errors expose stack traces, filesystem paths and source locations; recorded 404 and 401 baselines omit those details.
+- **F03:** anonymous address/card requests return 401 with undefined-property text; the recorded authentication baseline returns an intentional `credentials_required` message.
 
-The report incorporates all seven fresh responses and explains the stale pending-case summaries in `findings.json`. It also explicitly distinguishes proven response-content observations from violations of an approved application contract, which was not supplied.
+Each finding includes expected versus actual behavior, discriminating and baseline results, transcript paths, reproduction history and evidence limits. The report reconciles the seven fresh W-series responses that `findings.json` still labels as pending.
 
-Verified all 24 transcript links and all seven fresh request/result mappings. No new requests were sent or queued.
+It excludes **F01** as an established incorrect-status defect because no supplied contract specifies the required unknown-route status. It also makes clear that F02 and F03 are proven against **proposed QA invariants**; an approved application-contract violation is not established.
+
+Verified all 41 transcript links in the report, the fresh case mappings and quoted response results. No requests were sent or queued. Source findings, state and evidence were left unchanged.

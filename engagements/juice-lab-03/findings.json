@@ -2,14 +2,15 @@
   "schema_version": 1,
   "phase": "prove",
   "target": "http://127.0.0.1:3000",
-  "status": "fresh_evidence_reviewed_paired_verification_queued",
+  "status": "recorded_pairs_reconciled_fresh_reruns_pending",
   "contract_status": {
     "supplied_application_contract": false,
-    "description": "No application API specification was supplied. scope.txt authorizes execution and limits methods/hosts/rate; it does not define missing-route status or public error schemas. Findings retain candidate status against explicitly proposed QA invariants. Reproduced response facts and historical control comparisons are independently recorded."
+    "description": "No application API specification supplied. scope.txt defines execution limits only. F02/F03 are proven narrow response-content observations against explicit proposed QA invariants, with both discriminating and baseline transcripts recorded. Approved application/release-contract violations are not established. F01 remains candidate because the unknown-route status expectation lacks a contract basis."
   },
   "coverage": {
     "inputs_read": [
       "capture/flows.json",
+      "critic.json",
       "driver.log",
       "evidence/ev-0001.txt",
       "evidence/ev-0002.txt",
@@ -45,23 +46,32 @@
       "evidence/ev-0032.txt",
       "evidence/ev-0033.txt",
       "evidence/ev-0034.txt",
+      "evidence/ev-0035.txt",
+      "evidence/ev-0036.txt",
+      "evidence/ev-0037.txt",
+      "evidence/ev-0038.txt",
+      "evidence/ev-0039.txt",
+      "evidence/ev-0040.txt",
+      "evidence/ev-0041.txt",
       "findings.json",
       "hypotheses.json",
       "inventory/endpoints.json",
       "last_executor.md",
+      "requests.jsonl",
       "scope.txt",
       "state.json"
     ],
     "findings_directory_at_start": "empty",
-    "transcripts_reviewed": 34,
-    "fresh_prior_driver_cases_reviewed": 5,
+    "transcripts_reviewed": 41,
+    "fresh_prior_driver_cases_reviewed": 7,
     "inventory_endpoint_entries": 149,
     "inventory_asset_entries": 40,
     "source_excerpts_verified": 370,
-    "recorded_case_comparisons": 34,
-    "candidate_findings": 3,
-    "description": "Every required input file read in full; every transcript request/status/header/body parsed, every recorded JSON body decoded. Existing case claims and cited excerpts checked against source. All fresh responses incorporated. Inventory is static discovery rather than complete runtime coverage.",
-    "source_excerpts_verified_this_pass": 381
+    "recorded_case_comparisons": 41,
+    "candidate_findings": 1,
+    "description": "All required files fully loaded; all 41 transcript request/status/header/body sections parsed and JSON bodies decoded. All 387 existing source excerpts across inventory, hypotheses and findings verified at their newline-based cited lines. Inventory is discovery, not exhaustive runtime coverage.",
+    "source_excerpts_verified_this_pass": 387,
+    "proven_response_content_findings": 2
   },
   "findings": [
     {
@@ -75,7 +85,11 @@
         "R01",
         "R02",
         "T01",
-        "T02"
+        "T02",
+        "V01",
+        "V03",
+        "V02",
+        "V04"
       ],
       "expected": {
         "basis": "Proposed QA routing invariant, not a supplied endpoint contract.",
@@ -119,36 +133,70 @@
           "file": "evidence/ev-0031.txt",
           "line": 4,
           "excerpt": "GET http://127.0.0.1:3000/api/qa-contract-missing-20261115 HTTP/1.1"
+        },
+        {
+          "file": "evidence/ev-0035.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 500 Internal Server Error"
+        },
+        {
+          "file": "evidence/ev-0036.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 200 OK"
+        },
+        {
+          "file": "evidence/ev-0037.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 500 Internal Server Error"
+        },
+        {
+          "file": "evidence/ev-0038.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 404 Not Found"
         }
       ],
       "transcript_paths": [
         "evidence/ev-0025.txt",
         "evidence/ev-0026.txt",
         "evidence/ev-0030.txt",
-        "evidence/ev-0031.txt"
+        "evidence/ev-0031.txt",
+        "evidence/ev-0035.txt",
+        "evidence/ev-0036.txt",
+        "evidence/ev-0037.txt",
+        "evidence/ev-0038.txt"
       ],
-      "comparison": "Both synthetic paths produce 500. The original H08 prediction of successful HTML fallback is not observed; this is a different routing-status deviation. Fresh repeats reproduce the same response properties. Historical controls and the new paired-case mapping are recorded separately; neither repeat alone is treated as a baseline.",
+      "comparison": "V01/V03 return 500 JSON; V02 registered whoami returns 200 user:{}, and V04 missing product returns 404 JSON. These controls establish server/handler availability and different error handling, not the required status for an unknown route.",
       "impact": "Clients and monitoring cannot distinguish missing routes from internal failures using the status class.",
       "confidence": {
         "observation": "high",
-        "contract_deviation": "unconfirmed application contract; reproducible difference from stated proposed QA invariant"
+        "contract_deviation": "Proposed QA invariant only; no approved server contract supplied."
       },
-      "limitations": "Two executions per affected path reproduce the observation. Historical controls concern different handlers: product absence and route absence are distinct conditions, and a successful handler does not define an unknown-route contract. The explicit paired verification queue has no new responses yet. Release error/debug policy is unspecified. Shared transcripts with the related finding are not extra executions.",
+      "limitations": "No explicit unknown-route status specification or equivalent approved unknown-route baseline exists. Missing product inside a registered handler differs from an unknown handler. W-series reruns are queued, with no recorded responses.",
       "related_findings": [
         "F02"
       ],
-      "observation_status": "reproduced_in_two_recorded_executions_per_affected_route",
-      "pending_confirmation_cases": [
-        "V01",
-        "V02",
-        "V03",
-        "V04"
-      ],
+      "observation_status": "reproduced_in_three_recorded_executions_per_affected_route",
+      "pending_confirmation_cases": [],
       "historical_baseline_case_ids": [
         "D02",
         "I01"
       ],
-      "proof_status_reason": "Reproduction is recorded; new paired request responses are absent, and the expected error policy remains a proposed invariant.",
+      "proof_status_reason": "Discriminating requests and baselines are recorded, but neither scope nor client references establish an unknown-route 404 contract. Keep candidate.",
+      "proof_scope": "Response status reproduced, but expected unknown-route status contract is unestablished.",
+      "queued_rerun_cases": [
+        "W01",
+        "W02",
+        "W03",
+        "W04"
+      ],
+      "verified_discriminating_cases": [
+        "V01",
+        "V03"
+      ],
+      "verified_baseline_cases": [
+        "V02",
+        "V04"
+      ],
       "verdict_source": "critic.json (driver-applied)"
     },
     {
@@ -162,7 +210,11 @@
         "R01",
         "R02",
         "T01",
-        "T02"
+        "T02",
+        "V01",
+        "V03",
+        "V04",
+        "V07"
       ],
       "expected": {
         "basis": "Proposed release-facing error-minimization invariant; development-stack policy was not supplied.",
@@ -198,37 +250,77 @@
           "file": "evidence/ev-0031.txt",
           "line": 24,
           "excerpt": "    \"stack\": \"Error: Unexpected path: /api/qa-contract-missing-20261115\\n    at /juice-shop/build/routes/angular.js:18:18\\n    at /juice-shop/build/lib/utils.js:275:26\\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\\n    at /juice-shop/build/routes/verify.js:235:5\\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\\n    at /juice-shop/build/lib/insecurity.js:218:5\\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\""
+        },
+        {
+          "file": "evidence/ev-0035.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 500 Internal Server Error"
+        },
+        {
+          "file": "evidence/ev-0037.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 500 Internal Server Error"
+        },
+        {
+          "file": "evidence/ev-0038.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 404 Not Found"
+        },
+        {
+          "file": "evidence/ev-0041.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 401 Unauthorized"
         }
       ],
       "transcript_paths": [
         "evidence/ev-0025.txt",
         "evidence/ev-0026.txt",
         "evidence/ev-0030.txt",
-        "evidence/ev-0031.txt"
+        "evidence/ev-0031.txt",
+        "evidence/ev-0035.txt",
+        "evidence/ev-0037.txt",
+        "evidence/ev-0038.txt",
+        "evidence/ev-0041.txt"
       ],
-      "comparison": "Both JSON error bodies include concrete server stack frames. Disclosure remains independently actionable if the 500 status is intentional. Fresh repeats reproduce the same response properties. Historical controls and the new paired-case mapping are recorded separately; neither repeat alone is treated as a baseline.",
+      "comparison": "V01/V03 (ev-0035/ev-0037) return 500 JSON with error.stack and /juice-shop filesystem frames. V04 missing product (ev-0038) returns controlled 404 JSON, and V07 missing credentials (ev-0041) returns 401 credentials_required JSON; both omit stack and local filesystem paths. Requests have no Authorization/Cookie headers.",
       "impact": "Unauthenticated callers receive internal filesystem layout and handler/dependency locations.",
       "confidence": {
         "observation": "high",
-        "contract_deviation": "unconfirmed application contract; reproducible difference from stated proposed QA invariant"
+        "contract_deviation": "Proposed QA invariant only; no approved server contract supplied."
       },
-      "limitations": "Two executions per affected path reproduce the observation. Historical controls concern different handlers: product absence and route absence are distinct conditions, and a successful handler does not define an unknown-route contract. The explicit paired verification queue has no new responses yet. Release error/debug policy is unspecified. Shared transcripts with the related finding are not extra executions.",
+      "limitations": "Controlled-error baselines use different handlers and statuses. This local development server may intentionally expose debug information; no release/debug policy, production exposure, exploitability or actual server logs are established. New W-series reruns remain unrecorded.",
       "related_findings": [
         "F01"
       ],
-      "observation_status": "reproduced_in_two_recorded_executions_per_affected_route",
-      "pending_confirmation_cases": [
-        "V01",
-        "V03",
-        "V04",
-        "V07"
-      ],
+      "observation_status": "reproduced_in_three_recorded_executions_per_affected_route",
+      "pending_confirmation_cases": [],
       "historical_baseline_case_ids": [
         "D02",
         "A01"
       ],
-      "proof_status_reason": "Reproduction is recorded; new paired request responses are absent, and the expected error policy remains a proposed invariant.",
-      "verdict_source": "critic.json (driver-applied)"
+      "proof_status_reason": "Both discriminating executions and meaningful controlled-error baselines are recorded. Proven scope is anonymous response disclosure and the content difference; release/debug-policy violation is not established.",
+      "proof_scope": "Recorded response-content difference against explicit proposed QA invariant; approved API/release-policy violation is not established.",
+      "queued_rerun_cases": [
+        "W01",
+        "W03",
+        "W04",
+        "W07"
+      ],
+      "verified_discriminating_cases": [
+        "V01",
+        "V03"
+      ],
+      "verified_baseline_cases": [
+        "V04",
+        "V07"
+      ],
+      "visual": true,
+      "visual_url": "http://127.0.0.1:3000/#/h10-nonexistent-page-visual-check",
+      "visual_expectation": "the app shows an error page or technical stack-like details rather than a normal product grid",
+      "visual_oracle": {
+        "evidence": "evidence/visual/F02.png",
+        "luna_verdict": "NOT_VISIBLE \u2014 the screenshot shows the normal OWASP Juice Shop product grid with a welcome dialog, not an error page or technical details."
+      }
     },
     {
       "id": "F03",
@@ -241,7 +333,10 @@
         "P01",
         "P02",
         "T03",
-        "T04"
+        "T04",
+        "V05",
+        "V06",
+        "V07"
       ],
       "expected": {
         "basis": "Proposed public authentication-error invariant; no common error-schema specification supplied.",
@@ -290,6 +385,21 @@
           "file": "evidence/ev-0033.txt",
           "line": 22,
           "excerpt": "{\"status\":\"error\",\"message\":\"Cannot read properties of undefined (reading 'data')\"}"
+        },
+        {
+          "file": "evidence/ev-0039.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 401 Unauthorized"
+        },
+        {
+          "file": "evidence/ev-0040.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 401 Unauthorized"
+        },
+        {
+          "file": "evidence/ev-0041.txt",
+          "line": 8,
+          "excerpt": "HTTP/1.1 401 Unauthorized"
         }
       ],
       "transcript_paths": [
@@ -297,26 +407,37 @@
         "evidence/ev-0008.txt",
         "evidence/ev-0005.txt",
         "evidence/ev-0032.txt",
-        "evidence/ev-0033.txt"
+        "evidence/ev-0033.txt",
+        "evidence/ev-0039.txt",
+        "evidence/ev-0040.txt",
+        "evidence/ev-0041.txt"
       ],
-      "comparison": "Access is denied correctly in the observed cases. The deviation is the implementation-detail message, not an authorization bypass. Administration endpoint supplies an intentional credentials_required error as a behavioral comparison; schemas need not otherwise be identical. Fresh repeats reproduce the same response properties. Historical controls and the new paired-case mapping are recorded separately; neither repeat alone is treated as a baseline.",
+      "comparison": "V05/V06 (ev-0039/ev-0040) return 401 with Cannot read properties of undefined (reading 'data'). V07 (ev-0041) lacks the same authentication headers and returns deliberate 401 credentials_required / No Authorization header was found. All deny access without private records.",
       "impact": "Error text describes an internal undefined data access instead of the authentication precondition and can mislead clients/support.",
       "confidence": {
         "observation": "high",
-        "contract_deviation": "unconfirmed application contract; reproducible difference from stated proposed QA invariant"
+        "contract_deviation": "Proposed QA invariant only; no approved server contract supplied."
       },
-      "limitations": "Two executions per private collection reproduce 401 and the property-access text. Another protected handler supplies a deliberate missing-credentials message, but this does not mandate identical schemas across handlers. No authenticated baseline/session, ownership test, private record disclosure, or server log establishing an actual thrown exception exists. New paired queue responses and error-message contract acceptance are pending.",
-      "observation_status": "reproduced_in_two_recorded_executions_per_affected_route",
-      "pending_confirmation_cases": [
-        "V05",
-        "V06",
-        "V07"
-      ],
+      "limitations": "Cross-handler comparison does not mandate an identical schema. No valid authenticated collection baseline, ownership test, account boundary test, private record disclosure or server logs demonstrating a thrown exception exists. New W-series reruns remain unrecorded.",
+      "observation_status": "reproduced_in_three_recorded_executions_per_affected_route",
+      "pending_confirmation_cases": [],
       "historical_baseline_case_ids": [
         "A01"
       ],
-      "proof_status_reason": "Reproduction is recorded; new paired request responses are absent, and the expected error policy remains a proposed invariant.",
-      "verdict_source": "critic.json (driver-applied)"
+      "proof_status_reason": "Both affected collections and missing-credentials baseline are recorded. Proven scope is implementation-detail text in denial responses; no authorization bypass or mandated common schema is claimed.",
+      "proof_scope": "Recorded response-content difference against explicit proposed QA invariant; approved API/release-policy violation is not established.",
+      "queued_rerun_cases": [
+        "W05",
+        "W06",
+        "W07"
+      ],
+      "verified_discriminating_cases": [
+        "V05",
+        "V06"
+      ],
+      "verified_baseline_cases": [
+        "V07"
+      ]
     }
   ],
   "hypothesis_results": [
@@ -1942,6 +2063,286 @@
       "observation": "Positive Apple search returns 200 success with three records: Apple Juice (1000ml), Apple Pomace, and Pineapple Juice (1000ml). All names contain Apple case-insensitively; substring semantics are observed, not specified.",
       "verdict": "qa_expectation_observed",
       "transcript": "evidence/ev-0034.txt"
+    },
+    {
+      "id": "V01",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "expected": "Unknown REST route returns controlled not-found JSON (proposed 404) and omits stack/internal paths.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "actual": {
+        "http_status": 500,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:12 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Transfer-Encoding": "chunked"
+        },
+        "recorded_body_character_count": 1376,
+        "recorded_body_sha256": "75fa656986fb81f3ea1fa774c67f6c575839e0589c2abc209f20d7ac8b54a303",
+        "json_body": {
+          "error": {
+            "message": "Unexpected path: /rest/qa-contract-missing-20261115",
+            "stack": "Error: Unexpected path: /rest/qa-contract-missing-20261115\n    at /juice-shop/build/routes/angular.js:18:18\n    at /juice-shop/build/lib/utils.js:275:26\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\n    at /juice-shop/build/routes/verify.js:235:5\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\n    at /juice-shop/build/lib/insecurity.js:218:5\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)"
+          }
+        }
+      },
+      "transcript": "evidence/ev-0035.txt",
+      "verdict": "recorded_response_content_anomaly"
+    },
+    {
+      "id": "V02",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "baseline",
+      "expected": "Registered REST route remains available: anonymous user is empty, successful JSON rather than the synthetic-route error.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "actual": {
+        "http_status": 200,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "11",
+          "ETag": "W/\"b-/5bSboVjVhGw3qRgvUfZjE1r1Ns\"",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:13 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5"
+        },
+        "recorded_body_character_count": 11,
+        "recorded_body_sha256": "e436ef2b7de06788f8fc4b305c0a08d3ab7ee580ec3c1057cc9f3fdeac867081",
+        "json_body": {
+          "user": {}
+        }
+      },
+      "transcript": "evidence/ev-0036.txt",
+      "verdict": "recorded_comparison_only"
+    },
+    {
+      "id": "V03",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "expected": "Unknown API route returns controlled not-found JSON (proposed 404) and omits stack/internal paths.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "actual": {
+        "http_status": 500,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:15 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Transfer-Encoding": "chunked"
+        },
+        "recorded_body_character_count": 1374,
+        "recorded_body_sha256": "5f426f774f827cd1e65e1ac9bbbcac015fae9b34106f88ec776f79c0bfa4c3e0",
+        "json_body": {
+          "error": {
+            "message": "Unexpected path: /api/qa-contract-missing-20261115",
+            "stack": "Error: Unexpected path: /api/qa-contract-missing-20261115\n    at /juice-shop/build/routes/angular.js:18:18\n    at /juice-shop/build/lib/utils.js:275:26\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\n    at /juice-shop/build/routes/verify.js:235:5\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\n    at /juice-shop/build/lib/insecurity.js:218:5\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)"
+          }
+        }
+      },
+      "transcript": "evidence/ev-0037.txt",
+      "verdict": "recorded_response_content_anomaly"
+    },
+    {
+      "id": "V04",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Products/999999999",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "baseline",
+      "expected": "Confirmed-absent product returns controlled 404 JSON without stack/internal paths; re-evaluate absence if a record is returned.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "actual": {
+        "http_status": 404,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "35",
+          "ETag": "W/\"23-iITtJ9HtpCriwzl1rafzPCvr8UA\"",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:16 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5"
+        },
+        "recorded_body_character_count": 35,
+        "recorded_body_sha256": "e3816bf52cbe19de91826e46dd362296ea184e1cda15b0d7beb30d136f2b7dec",
+        "json_body": {
+          "message": "Not Found",
+          "errors": []
+        }
+      },
+      "transcript": "evidence/ev-0038.txt",
+      "verdict": "recorded_comparison_only"
+    },
+    {
+      "id": "V05",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Addresss",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "expected": "Anonymous request returns 401/403 without private records and with intentional authentication-required text, omitting property-access internals.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "actual": {
+        "http_status": 401,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "83",
+          "ETag": "W/\"53-mKFj8fyPGCWbBPeaV9vgGrkABh0\"",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:18 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5"
+        },
+        "recorded_body_character_count": 83,
+        "recorded_body_sha256": "65fa11a8ab6a0def8eb78f5e03cde550b3415b5b0f528b3f5ce7e7b3c52da532",
+        "json_body": {
+          "status": "error",
+          "message": "Cannot read properties of undefined (reading 'data')"
+        }
+      },
+      "transcript": "evidence/ev-0039.txt",
+      "verdict": "recorded_response_content_anomaly"
+    },
+    {
+      "id": "V06",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Cards",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "expected": "Anonymous request returns 401/403 without private records and with intentional authentication-required text, omitting property-access internals.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "actual": {
+        "http_status": 401,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "83",
+          "ETag": "W/\"53-mKFj8fyPGCWbBPeaV9vgGrkABh0\"",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:19 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5"
+        },
+        "recorded_body_character_count": 83,
+        "recorded_body_sha256": "65fa11a8ab6a0def8eb78f5e03cde550b3415b5b0f528b3f5ce7e7b3c52da532",
+        "json_body": {
+          "status": "error",
+          "message": "Cannot read properties of undefined (reading 'data')"
+        }
+      },
+      "transcript": "evidence/ev-0040.txt",
+      "verdict": "recorded_response_content_anomaly"
+    },
+    {
+      "id": "V07",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "baseline",
+      "expected": "Anonymous protected route returns intentional 401 credentials_required JSON, without server stacks or undefined-property text.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "actual": {
+        "http_status": 401,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:21 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Transfer-Encoding": "chunked"
+        },
+        "recorded_body_character_count": 234,
+        "recorded_body_sha256": "679c6b7147a8f42947494c3bc8ab44eaff239cfdb704430ab37a87d10885f51f",
+        "json_body": {
+          "error": {
+            "message": "No Authorization header was found",
+            "name": "UnauthorizedError",
+            "code": "credentials_required",
+            "status": 401,
+            "inner": {
+              "message": "No Authorization header was found"
+            }
+          }
+        }
+      },
+      "transcript": "evidence/ev-0041.txt",
+      "verdict": "recorded_comparison_only"
     }
   ],
   "cross_surface_observations": [
@@ -1971,198 +2372,545 @@
     }
   ],
   "coverage_limits": [
-    "34 requests have recorded transcripts; all reviewed in full programmatically. This is selected-case coverage, not exhaustive execution of 149 inventory endpoint entries.",
-    "No formal API/authentication/header/error/latency contract supplied; proposed expectations remain explicitly identified.",
-    "All three anomalies reproduced twice per affected route; seven newly queued requests include explicit discriminating and baseline controls but have no new response transcripts.",
-    "Historical baseline handlers demonstrate comparison behavior without establishing identical endpoint contracts. No authenticated private-collection baseline exists.",
-    "No valid logged-in identities, role transitions, expiry/logout, cross-account comparison, browser execution, or state-changing flow exercised. Writes are not approved in scope.",
-    "No per-request elapsed durations or latency contract; rounded timestamps cannot establish exact pacing. Driver must enforce 1.5-second interval.",
-    "Static bundles, headers, errors and state handling were reviewed as evidence; source intent alone is not runtime proof. External hosts remain outside scope."
+    "41 recorded requests reviewed; selected-case coverage is not exhaustive execution of 149 endpoint entries and 40 asset entries.",
+    "No formal API/authentication/header/error/latency contract supplied; proposed invariants are explicitly distinguished from approved requirements.",
+    "Three executions per affected route reproduce the observations. V01-V07 are recorded in ev-0035 through ev-0041; W01-W07 are newly queued with no responses at this review.",
+    "Historical and paired baselines use distinct handlers. No authenticated private-collection baseline or equivalent unknown-route status contract exists.",
+    "No valid logged-in identities, role transitions, expiry/logout, cross-account comparison, browser execution or state-changing flow exercised. Write methods are not approved.",
+    "No per-request durations or latency specification. Rounded timestamps do not establish precise 1.5-second pacing; the external driver must enforce rate limits.",
+    "Static frontend intent is not server runtime proof. Fragment URLs are client routes and cannot independently trigger an HTTP path. External hosts remain outside scope.",
+    "Recorded text bodies exclude the driver stderr trailer for analysis; hashes describe saved text, not original wire bytes or transfer framing."
   ],
   "evidence_manifest": [
     {
       "file": "evidence/ev-0001.txt",
-      "sha256": "51153bf8dd56a601da57ac59c24109026870e3f16c04450273f2b6f2ac4222e0",
-      "lines": 59
+      "sha256_saved_file": "51153bf8dd56a601da57ac59c24109026870e3f16c04450273f2b6f2ac4222e0",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0002.txt",
-      "sha256": "18d28a7a3d93e5b9a7ae5306cb7b46c85ae8b77c37ed3ab3c8ab2fd42118bae6",
-      "lines": 24
+      "sha256_saved_file": "18d28a7a3d93e5b9a7ae5306cb7b46c85ae8b77c37ed3ab3c8ab2fd42118bae6",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/robots.txt",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0003.txt",
-      "sha256": "77cda1d2078325752944bae83021a3da3d3df7c05e0410a82f01ed70b78c4bee",
-      "lines": 6677
+      "sha256_saved_file": "77cda1d2078325752944bae83021a3da3d3df7c05e0410a82f01ed70b78c4bee",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/main.js",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0004.txt",
-      "sha256": "43bcd9ff3640b5d14a4e226b21c492a116c5e8648d8ba982950a58c6fb7b57f2",
-      "lines": 24
+      "sha256_saved_file": "43bcd9ff3640b5d14a4e226b21c492a116c5e8648d8ba982950a58c6fb7b57f2",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Products/",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0005.txt",
-      "sha256": "619d5788d1f711de201c1ffd8a3d05856af81620ec70a6b30c6df34054387d6f",
-      "lines": 33
+      "sha256_saved_file": "619d5788d1f711de201c1ffd8a3d05856af81620ec70a6b30c6df34054387d6f",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 401
     },
     {
       "file": "evidence/ev-0006.txt",
-      "sha256": "c94d2b65e0ccf0cbf1c6742fffb8416a24292fe42248bb30204327a8336ad7e1",
-      "lines": 35
+      "sha256_saved_file": "c94d2b65e0ccf0cbf1c6742fffb8416a24292fe42248bb30204327a8336ad7e1",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer qa-invalid-token"
+        },
+        "body": ""
+      },
+      "http_status": 401
     },
     {
       "file": "evidence/ev-0007.txt",
-      "sha256": "51451f61209f8dd69352df398f9d8a8fe5859e10386eae30cac6e6f8e5855aa3",
-      "lines": 24
+      "sha256_saved_file": "51451f61209f8dd69352df398f9d8a8fe5859e10386eae30cac6e6f8e5855aa3",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Addresss",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 401
     },
     {
       "file": "evidence/ev-0008.txt",
-      "sha256": "579a485e8074e936dbd8ab4b8b1f2e18b074378b689d1bba343a61faac8ccb7f",
-      "lines": 24
+      "sha256_saved_file": "579a485e8074e936dbd8ab4b8b1f2e18b074378b689d1bba343a61faac8ccb7f",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Cards",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 401
     },
     {
       "file": "evidence/ev-0009.txt",
-      "sha256": "12bf0a750ab3536e30334ea04e34e2446f547f33ab53babb971f93a3a163e99f",
-      "lines": 24
+      "sha256_saved_file": "12bf0a750ab3536e30334ea04e34e2446f547f33ab53babb971f93a3a163e99f",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0010.txt",
-      "sha256": "82fbc99eb056d7bf3e6ad78a4f2d137eb6d0a2dae466f94a95a19205da08b573",
-      "lines": 25
+      "sha256_saved_file": "82fbc99eb056d7bf3e6ad78a4f2d137eb6d0a2dae466f94a95a19205da08b573",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami",
+        "headers": {
+          "Accept": "application/json",
+          "X-User-Email": "qa-contract-nonexistent@example.invalid"
+        },
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0011.txt",
-      "sha256": "4b2d6028bf09d6709df1d786973bd2ed2f7564009c5e99f97a07bcc3be94a3c1",
-      "lines": 26
+      "sha256_saved_file": "4b2d6028bf09d6709df1d786973bd2ed2f7564009c5e99f97a07bcc3be94a3c1",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami",
+        "headers": {
+          "Accept": "application/json",
+          "X-User-Email": "qa-contract-nonexistent@example.invalid",
+          "Authorization": "Bearer qa-invalid-token"
+        },
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0012.txt",
-      "sha256": "8c3b387369ebe90616beb28171fda31821b30462b26ae88bffd57873a7f1fbc4",
-      "lines": 24
+      "sha256_saved_file": "8c3b387369ebe90616beb28171fda31821b30462b26ae88bffd57873a7f1fbc4",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=qa_contract_no_match_20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0013.txt",
-      "sha256": "b292e13f3d8569e7240ad2c3c8af4e107d594101e2603e81e9f5b2a45f4fc7c6",
-      "lines": 24
+      "sha256_saved_file": "b292e13f3d8569e7240ad2c3c8af4e107d594101e2603e81e9f5b2a45f4fc7c6",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=%27",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0014.txt",
-      "sha256": "6d3b626cb64d6375a76a80b3e68fb065a6f3247e156e40b5c66b8cdc301b152a",
-      "lines": 24
+      "sha256_saved_file": "6d3b626cb64d6375a76a80b3e68fb065a6f3247e156e40b5c66b8cdc301b152a",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Products/not-an-integer",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 404
     },
     {
       "file": "evidence/ev-0015.txt",
-      "sha256": "f68f51d03135f7aad987574aeb1531fffdb4e67519be87da4f7f887871f590e9",
-      "lines": 24
+      "sha256_saved_file": "f68f51d03135f7aad987574aeb1531fffdb4e67519be87da4f7f887871f590e9",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Products/999999999",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 404
     },
     {
       "file": "evidence/ev-0016.txt",
-      "sha256": "767b9f4ae6f88f5cefff5aff7f1c0990f7b7abc7dc4791bb1e65f3feeda7a922",
-      "lines": 26
+      "sha256_saved_file": "767b9f4ae6f88f5cefff5aff7f1c0990f7b7abc7dc4791bb1e65f3feeda7a922",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rolldown-runtime-kqx1xuJ_.js",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0017.txt",
-      "sha256": "5555050a270662a3640695df0394b907ff78fdd67085fdd7e14e4acc2ccb4590",
-      "lines": 990
+      "sha256_saved_file": "5555050a270662a3640695df0394b907ff78fdd67085fdd7e14e4acc2ccb4590",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/chunk-3CyVWL1v.js",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0018.txt",
-      "sha256": "aeea055f71a17b19fbdd78a5000cc3ebbe01c298ebc43eddb7e70f3a425aff0d",
-      "lines": 71
+      "sha256_saved_file": "aeea055f71a17b19fbdd78a5000cc3ebbe01c298ebc43eddb7e70f3a425aff0d",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/chunk-CajNVifV.js",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0019.txt",
-      "sha256": "4fb7c65cedc9a665924a5801e03a7cbab09a420f297d53dac5390c82b57d1ac6",
-      "lines": 26
+      "sha256_saved_file": "4fb7c65cedc9a665924a5801e03a7cbab09a420f297d53dac5390c82b57d1ac6",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/chunk-CE5v8pBj.js",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0020.txt",
-      "sha256": "130203be5e05f56f806fddd99d49f93cf01e4bdca858482529a5fee75d21f2de",
-      "lines": 28
+      "sha256_saved_file": "130203be5e05f56f806fddd99d49f93cf01e4bdca858482529a5fee75d21f2de",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/polyfills.js",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0021.txt",
-      "sha256": "1e092b6e5598bdb6f6dea9cc1f6c692936e0edca45e5325d17fe1de2d952d6b2",
-      "lines": 27
+      "sha256_saved_file": "1e092b6e5598bdb6f6dea9cc1f6c692936e0edca45e5325d17fe1de2d952d6b2",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/scripts.js",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0022.txt",
-      "sha256": "7fb3e026ffaa1446cad3074fc09d15e1de2a978e1c362a7a4b5e22d7cad542b2",
-      "lines": 27
+      "sha256_saved_file": "7fb3e026ffaa1446cad3074fc09d15e1de2a978e1c362a7a4b5e22d7cad542b2",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/styles.css",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0023.txt",
-      "sha256": "155925d3260f1f142e82b1baa8f3c4779ee23fe03bd532c4c870da6aab36c0ff",
-      "lines": 24
+      "sha256_saved_file": "155925d3260f1f142e82b1baa8f3c4779ee23fe03bd532c4c870da6aab36c0ff",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0024.txt",
-      "sha256": "4fcc8411c0c6dd38735441ec1e02d6063d1210f6b48a05689f0147f20945e11b",
-      "lines": 24
+      "sha256_saved_file": "4fcc8411c0c6dd38735441ec1e02d6063d1210f6b48a05689f0147f20945e11b",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Challenges/?key=qa_contract_nonexistent_20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0025.txt",
-      "sha256": "a72b0a5e7e68479484247c749d99a5038119aaa5a586a406f30f142adbdd64aa",
-      "lines": 28
+      "sha256_saved_file": "a72b0a5e7e68479484247c749d99a5038119aaa5a586a406f30f142adbdd64aa",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 500
     },
     {
       "file": "evidence/ev-0026.txt",
-      "sha256": "23d8e2c4452860af05431f3ab9111eef6a6210c0fba2a29b7bbc0f5d2919e87b",
-      "lines": 28
+      "sha256_saved_file": "23d8e2c4452860af05431f3ab9111eef6a6210c0fba2a29b7bbc0f5d2919e87b",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 500
     },
     {
       "file": "evidence/ev-0027.txt",
-      "sha256": "6a82c2193432b2e9e3b4e978b3c30d01b58cdd149b81ef5bbb3a8eee8c921ed5",
-      "lines": 6677
+      "sha256_saved_file": "6a82c2193432b2e9e3b4e978b3c30d01b58cdd149b81ef5bbb3a8eee8c921ed5",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/main.js",
+        "headers": {},
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0028.txt",
-      "sha256": "ffe6664138ca26da88760b89a9fdf7c61b54a016e4151e5949938e12fde18fa5",
-      "lines": 24
+      "sha256_saved_file": "ffe6664138ca26da88760b89a9fdf7c61b54a016e4151e5949938e12fde18fa5",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/main.js",
+        "headers": {
+          "If-None-Match": "W/\"12d192-1a1bc9258b0\""
+        },
+        "body": ""
+      },
+      "http_status": 304
     },
     {
       "file": "evidence/ev-0029.txt",
-      "sha256": "47ddbdb346e7c6072dc932dcc3ade7cd23db02593302e9675498064d58165419",
-      "lines": 6678
+      "sha256_saved_file": "47ddbdb346e7c6072dc932dcc3ade7cd23db02593302e9675498064d58165419",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/main.js",
+        "headers": {
+          "If-None-Match": "\"qa-contract-nonmatching-20261115\""
+        },
+        "body": ""
+      },
+      "http_status": 200
     },
     {
       "file": "evidence/ev-0030.txt",
-      "sha256": "c9ab122adee5d782665698bf1ff881d8b723738a26067be06d3c90cd709735bf",
-      "lines": 28
+      "sha256_saved_file": "c9ab122adee5d782665698bf1ff881d8b723738a26067be06d3c90cd709735bf",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 500
     },
     {
       "file": "evidence/ev-0031.txt",
-      "sha256": "b75a9da5d1582bbf3e3bddda8455ae434b6083d621af70a51fac71c8f85ab968",
-      "lines": 28
+      "sha256_saved_file": "b75a9da5d1582bbf3e3bddda8455ae434b6083d621af70a51fac71c8f85ab968",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 500
     },
     {
       "file": "evidence/ev-0032.txt",
-      "sha256": "75312a80aa6ac073099cf5c9cbae9e4648010d5e8d8c9da039522018fdff218e",
-      "lines": 24
+      "sha256_saved_file": "75312a80aa6ac073099cf5c9cbae9e4648010d5e8d8c9da039522018fdff218e",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Addresss",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 401
     },
     {
       "file": "evidence/ev-0033.txt",
-      "sha256": "478c70cafe8d7488763b613eac89a0542bbaf96858a3e427935278f64fe68cb0",
-      "lines": 24
+      "sha256_saved_file": "478c70cafe8d7488763b613eac89a0542bbaf96858a3e427935278f64fe68cb0",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Cards",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 401
     },
     {
       "file": "evidence/ev-0034.txt",
-      "sha256": "5fd3fe7fb1733adfbde46c21ae49f80fbedbbb5a06ee6bf560b8c962eac0603d",
-      "lines": 24
+      "sha256_saved_file": "5fd3fe7fb1733adfbde46c21ae49f80fbedbbb5a06ee6bf560b8c962eac0603d",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=Apple",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 200
+    },
+    {
+      "file": "evidence/ev-0035.txt",
+      "sha256_saved_file": "1324cca6fb98d777727e0ebfd51e38fd799f51930ad2e4cd3825ef24cf7cef13",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 500
+    },
+    {
+      "file": "evidence/ev-0036.txt",
+      "sha256_saved_file": "e4a1911695e7eec96bf4a35de7a30039062b58b19ac564bd973a835e44d8ec3e",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 200
+    },
+    {
+      "file": "evidence/ev-0037.txt",
+      "sha256_saved_file": "0bbf1e4737ddac55735e1c867fff77573b8d4c1a7ea634fc8b1b51b6d15b88b7",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 500
+    },
+    {
+      "file": "evidence/ev-0038.txt",
+      "sha256_saved_file": "baa93a6b14bb97426f5357d934288c4901ecaa8f57cf10725b06bf5e452b8fd2",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Products/999999999",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 404
+    },
+    {
+      "file": "evidence/ev-0039.txt",
+      "sha256_saved_file": "da9ad68da2188972955a2e7f73062df33d161e7abe658aeae1fc772f7478a6b6",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Addresss",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 401
+    },
+    {
+      "file": "evidence/ev-0040.txt",
+      "sha256_saved_file": "f6dc4e6108424520bd57e66d3190615dfec4aeef94727669addf410d11ec0f7f",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Cards",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 401
+    },
+    {
+      "file": "evidence/ev-0041.txt",
+      "sha256_saved_file": "5e5565b5e62ddf252c0e3c34720b6bb1fba5bec9debb6da4a226f9375045c972",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "http_status": 401
     }
   ],
   "execution": {
     "mechanism": "append-only requests.jsonl for external driver",
-    "requests_appended": 7,
+    "requests_appended_this_pass": 7,
     "methods_queued": [
       "GET"
     ],
     "allowed_host": "127.0.0.1",
     "port": 3000,
     "driver_minimum_interval_seconds": 1.5,
-    "pacing_note": "External driver must enforce scope pacing; plan lines cannot enforce scheduling.",
-    "recorded_request_count_at_start": 34,
-    "projected_count_if_all_new_cases_execute": 41,
+    "pacing_note": "External driver enforces pacing; queue lines do not schedule execution.",
+    "recorded_request_count_at_start": 41,
+    "recorded_request_count_at_review": 41,
+    "projected_count_if_all_new_cases_execute": 48,
     "hard_cap": 200,
     "network_requests_from_sandbox": 0,
     "state_modified": false,
@@ -2172,176 +2920,25 @@
       7
     ],
     "prior_pending_cases_now_recorded": [
-      "T01",
-      "T02",
-      "T03",
-      "T04",
-      "T05"
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07"
     ],
     "new_queue_responses_recorded": 0
   },
-  "pending_cases": [
-    {
-      "id": "V01",
-      "requests_jsonl_line": 1,
-      "request": {
-        "method": "GET",
-        "url": "http://127.0.0.1:3000/rest/qa-contract-missing-20261115",
-        "headers": {
-          "Accept": "application/json"
-        },
-        "body": ""
-      },
-      "role": "discriminating",
-      "finding_ids": [
-        "F01",
-        "F02"
-      ],
-      "expected": "Unknown REST route returns controlled not-found JSON (proposed 404) and omits stack/internal paths.",
-      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
-      "execution_status": "queued_not_observed",
-      "response_transcript": null,
-      "actual": "No recorded response exists for this newly queued execution. Previous same-request transcripts are historical comparisons, not responses to this queue line."
-    },
-    {
-      "id": "V02",
-      "requests_jsonl_line": 2,
-      "request": {
-        "method": "GET",
-        "url": "http://127.0.0.1:3000/rest/user/whoami",
-        "headers": {
-          "Accept": "application/json"
-        },
-        "body": ""
-      },
-      "role": "baseline",
-      "finding_ids": [
-        "F01"
-      ],
-      "expected": "Registered REST route remains available: anonymous user is empty, successful JSON rather than the synthetic-route error.",
-      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
-      "execution_status": "queued_not_observed",
-      "response_transcript": null,
-      "actual": "No recorded response exists for this newly queued execution. Previous same-request transcripts are historical comparisons, not responses to this queue line."
-    },
-    {
-      "id": "V03",
-      "requests_jsonl_line": 3,
-      "request": {
-        "method": "GET",
-        "url": "http://127.0.0.1:3000/api/qa-contract-missing-20261115",
-        "headers": {
-          "Accept": "application/json"
-        },
-        "body": ""
-      },
-      "role": "discriminating",
-      "finding_ids": [
-        "F01",
-        "F02"
-      ],
-      "expected": "Unknown API route returns controlled not-found JSON (proposed 404) and omits stack/internal paths.",
-      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
-      "execution_status": "queued_not_observed",
-      "response_transcript": null,
-      "actual": "No recorded response exists for this newly queued execution. Previous same-request transcripts are historical comparisons, not responses to this queue line."
-    },
-    {
-      "id": "V04",
-      "requests_jsonl_line": 4,
-      "request": {
-        "method": "GET",
-        "url": "http://127.0.0.1:3000/api/Products/999999999",
-        "headers": {
-          "Accept": "application/json"
-        },
-        "body": ""
-      },
-      "role": "baseline",
-      "finding_ids": [
-        "F01",
-        "F02"
-      ],
-      "expected": "Confirmed-absent product returns controlled 404 JSON without stack/internal paths; re-evaluate absence if a record is returned.",
-      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
-      "execution_status": "queued_not_observed",
-      "response_transcript": null,
-      "actual": "No recorded response exists for this newly queued execution. Previous same-request transcripts are historical comparisons, not responses to this queue line."
-    },
-    {
-      "id": "V05",
-      "requests_jsonl_line": 5,
-      "request": {
-        "method": "GET",
-        "url": "http://127.0.0.1:3000/api/Addresss",
-        "headers": {
-          "Accept": "application/json"
-        },
-        "body": ""
-      },
-      "role": "discriminating",
-      "finding_ids": [
-        "F03"
-      ],
-      "expected": "Anonymous request returns 401/403 without private records and with intentional authentication-required text, omitting property-access internals.",
-      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
-      "execution_status": "queued_not_observed",
-      "response_transcript": null,
-      "actual": "No recorded response exists for this newly queued execution. Previous same-request transcripts are historical comparisons, not responses to this queue line."
-    },
-    {
-      "id": "V06",
-      "requests_jsonl_line": 6,
-      "request": {
-        "method": "GET",
-        "url": "http://127.0.0.1:3000/api/Cards",
-        "headers": {
-          "Accept": "application/json"
-        },
-        "body": ""
-      },
-      "role": "discriminating",
-      "finding_ids": [
-        "F03"
-      ],
-      "expected": "Anonymous request returns 401/403 without private records and with intentional authentication-required text, omitting property-access internals.",
-      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
-      "execution_status": "queued_not_observed",
-      "response_transcript": null,
-      "actual": "No recorded response exists for this newly queued execution. Previous same-request transcripts are historical comparisons, not responses to this queue line."
-    },
-    {
-      "id": "V07",
-      "requests_jsonl_line": 7,
-      "request": {
-        "method": "GET",
-        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
-        "headers": {
-          "Accept": "application/json"
-        },
-        "body": ""
-      },
-      "role": "baseline",
-      "finding_ids": [
-        "F02",
-        "F03"
-      ],
-      "expected": "Anonymous protected route returns intentional 401 credentials_required JSON, without server stacks or undefined-property text.",
-      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
-      "execution_status": "queued_not_observed",
-      "response_transcript": null,
-      "actual": "No recorded response exists for this newly queued execution. Previous same-request transcripts are historical comparisons, not responses to this queue line."
-    }
-  ],
   "proof_policy": {
     "required_for_proven": [
       "Discriminating request and meaningful baseline sent through requests.jsonl with both responses recorded under evidence/.",
       "Expected behavior has an explicit contract basis; proposed invariants must not be represented as approved release requirements.",
       "Compare exact status, headers and body; a repeated discriminating request is not a baseline."
     ],
-    "current_result": "All three anomalies reproduced. Historical controls exist, but the new paired verification executions have no transcripts yet; API contract acceptance is also unconfirmed. No finding promoted to proven.",
-    "proven_count": 0,
-    "candidate_count": 3
+    "current_result": "F02/F03 proven only as narrow response-content observations with recorded discriminating and baseline cases; F01 candidate for lack of unknown-route contract. Fresh W-series executions pending.",
+    "proven_count": 2,
+    "candidate_count": 1
   },
   "paired_case_comparisons": [
     {
@@ -2361,15 +2958,21 @@
       "expected": "Proposed 404 for unregistered API/REST routes; existing registered REST route should respond normally.",
       "actual": "Unknown routes: 500 with Unexpected path. Registered whoami: 200 user:{}. Missing product: 404 message Not Found, errors:[].",
       "interpretation": "Demonstrates routing/error differences across handlers; 404 product absence is a comparator, not an unknown-route specification.",
-      "queued_discriminating_cases": [
+      "paired_execution_status": "both_recorded",
+      "recorded_discriminating_cases": [
         "V01",
         "V03"
       ],
-      "queued_baseline_cases": [
+      "recorded_baseline_cases": [
         "V02",
         "V04"
       ],
-      "paired_execution_status": "new_responses_absent"
+      "queued_rerun_cases": [
+        "W01",
+        "W03",
+        "W02",
+        "W04"
+      ]
     },
     {
       "finding_ids": [
@@ -2388,15 +2991,21 @@
       "expected": "Proposed public-error minimization: no stack/local filesystem frames.",
       "actual": "Unknown routes include error.stack; product 404 and missing-credentials 401 JSON omit stacks and /juice-shop paths.",
       "interpretation": "Detail disclosure is reproduced and differs from controlled errors. Intended local-development debug policy is unspecified.",
-      "queued_discriminating_cases": [
+      "paired_execution_status": "both_recorded",
+      "recorded_discriminating_cases": [
         "V01",
         "V03"
       ],
-      "queued_baseline_cases": [
+      "recorded_baseline_cases": [
         "V04",
         "V07"
       ],
-      "paired_execution_status": "new_responses_absent"
+      "queued_rerun_cases": [
+        "W01",
+        "W03",
+        "W04",
+        "W07"
+      ]
     },
     {
       "finding_ids": [
@@ -2414,32 +3023,545 @@
       "expected": "Proposed missing-authentication errors describe the authentication precondition without property-access internals.",
       "actual": "Address/Card: 401 with Cannot read properties of undefined (reading 'data'). Authentication-details: 401 code credentials_required with No Authorization header was found. All deny access without private records.",
       "interpretation": "Authentication denial works in observed cases; error-message difference is reproduced. Cross-handler error uniformity and authenticated private-collection success are not proven.",
-      "queued_discriminating_cases": [
+      "paired_execution_status": "both_recorded",
+      "recorded_discriminating_cases": [
         "V05",
         "V06"
       ],
-      "queued_baseline_cases": [
+      "recorded_baseline_cases": [
         "V07"
       ],
-      "paired_execution_status": "new_responses_absent"
+      "queued_rerun_cases": [
+        "W05",
+        "W06",
+        "W07"
+      ]
     }
   ],
-  "input_review_manifest": [
+  "input_review_manifest": {
+    "required_directories": {
+      "inventory": {
+        "files": 1,
+        "endpoint_entries": 149,
+        "asset_entries": 40
+      },
+      "evidence": {
+        "files": 41,
+        "json_bodies_decoded": 28
+      },
+      "findings": {
+        "files": 0,
+        "status": "empty"
+      }
+    },
+    "existing_excerpt_checks": {
+      "matched": 387,
+      "mismatched": 0
+    },
+    "preserved_input_hashes": {
+      "inventory/endpoints.json": "6854ed8898999f2f3daa16af6a44ef93f50705595c58f2b2eb24f0bba1992496",
+      "evidence/ev-0001.txt": "51153bf8dd56a601da57ac59c24109026870e3f16c04450273f2b6f2ac4222e0",
+      "evidence/ev-0002.txt": "18d28a7a3d93e5b9a7ae5306cb7b46c85ae8b77c37ed3ab3c8ab2fd42118bae6",
+      "evidence/ev-0003.txt": "77cda1d2078325752944bae83021a3da3d3df7c05e0410a82f01ed70b78c4bee",
+      "evidence/ev-0004.txt": "43bcd9ff3640b5d14a4e226b21c492a116c5e8648d8ba982950a58c6fb7b57f2",
+      "evidence/ev-0005.txt": "619d5788d1f711de201c1ffd8a3d05856af81620ec70a6b30c6df34054387d6f",
+      "evidence/ev-0006.txt": "c94d2b65e0ccf0cbf1c6742fffb8416a24292fe42248bb30204327a8336ad7e1",
+      "evidence/ev-0007.txt": "51451f61209f8dd69352df398f9d8a8fe5859e10386eae30cac6e6f8e5855aa3",
+      "evidence/ev-0008.txt": "579a485e8074e936dbd8ab4b8b1f2e18b074378b689d1bba343a61faac8ccb7f",
+      "evidence/ev-0009.txt": "12bf0a750ab3536e30334ea04e34e2446f547f33ab53babb971f93a3a163e99f",
+      "evidence/ev-0010.txt": "82fbc99eb056d7bf3e6ad78a4f2d137eb6d0a2dae466f94a95a19205da08b573",
+      "evidence/ev-0011.txt": "4b2d6028bf09d6709df1d786973bd2ed2f7564009c5e99f97a07bcc3be94a3c1",
+      "evidence/ev-0012.txt": "8c3b387369ebe90616beb28171fda31821b30462b26ae88bffd57873a7f1fbc4",
+      "evidence/ev-0013.txt": "b292e13f3d8569e7240ad2c3c8af4e107d594101e2603e81e9f5b2a45f4fc7c6",
+      "evidence/ev-0014.txt": "6d3b626cb64d6375a76a80b3e68fb065a6f3247e156e40b5c66b8cdc301b152a",
+      "evidence/ev-0015.txt": "f68f51d03135f7aad987574aeb1531fffdb4e67519be87da4f7f887871f590e9",
+      "evidence/ev-0016.txt": "767b9f4ae6f88f5cefff5aff7f1c0990f7b7abc7dc4791bb1e65f3feeda7a922",
+      "evidence/ev-0017.txt": "5555050a270662a3640695df0394b907ff78fdd67085fdd7e14e4acc2ccb4590",
+      "evidence/ev-0018.txt": "aeea055f71a17b19fbdd78a5000cc3ebbe01c298ebc43eddb7e70f3a425aff0d",
+      "evidence/ev-0019.txt": "4fb7c65cedc9a665924a5801e03a7cbab09a420f297d53dac5390c82b57d1ac6",
+      "evidence/ev-0020.txt": "130203be5e05f56f806fddd99d49f93cf01e4bdca858482529a5fee75d21f2de",
+      "evidence/ev-0021.txt": "1e092b6e5598bdb6f6dea9cc1f6c692936e0edca45e5325d17fe1de2d952d6b2",
+      "evidence/ev-0022.txt": "7fb3e026ffaa1446cad3074fc09d15e1de2a978e1c362a7a4b5e22d7cad542b2",
+      "evidence/ev-0023.txt": "155925d3260f1f142e82b1baa8f3c4779ee23fe03bd532c4c870da6aab36c0ff",
+      "evidence/ev-0024.txt": "4fcc8411c0c6dd38735441ec1e02d6063d1210f6b48a05689f0147f20945e11b",
+      "evidence/ev-0025.txt": "a72b0a5e7e68479484247c749d99a5038119aaa5a586a406f30f142adbdd64aa",
+      "evidence/ev-0026.txt": "23d8e2c4452860af05431f3ab9111eef6a6210c0fba2a29b7bbc0f5d2919e87b",
+      "evidence/ev-0027.txt": "6a82c2193432b2e9e3b4e978b3c30d01b58cdd149b81ef5bbb3a8eee8c921ed5",
+      "evidence/ev-0028.txt": "ffe6664138ca26da88760b89a9fdf7c61b54a016e4151e5949938e12fde18fa5",
+      "evidence/ev-0029.txt": "47ddbdb346e7c6072dc932dcc3ade7cd23db02593302e9675498064d58165419",
+      "evidence/ev-0030.txt": "c9ab122adee5d782665698bf1ff881d8b723738a26067be06d3c90cd709735bf",
+      "evidence/ev-0031.txt": "b75a9da5d1582bbf3e3bddda8455ae434b6083d621af70a51fac71c8f85ab968",
+      "evidence/ev-0032.txt": "75312a80aa6ac073099cf5c9cbae9e4648010d5e8d8c9da039522018fdff218e",
+      "evidence/ev-0033.txt": "478c70cafe8d7488763b613eac89a0542bbaf96858a3e427935278f64fe68cb0",
+      "evidence/ev-0034.txt": "5fd3fe7fb1733adfbde46c21ae49f80fbedbbb5a06ee6bf560b8c962eac0603d",
+      "evidence/ev-0035.txt": "1324cca6fb98d777727e0ebfd51e38fd799f51930ad2e4cd3825ef24cf7cef13",
+      "evidence/ev-0036.txt": "e4a1911695e7eec96bf4a35de7a30039062b58b19ac564bd973a835e44d8ec3e",
+      "evidence/ev-0037.txt": "0bbf1e4737ddac55735e1c867fff77573b8d4c1a7ea634fc8b1b51b6d15b88b7",
+      "evidence/ev-0038.txt": "baa93a6b14bb97426f5357d934288c4901ecaa8f57cf10725b06bf5e452b8fd2",
+      "evidence/ev-0039.txt": "da9ad68da2188972955a2e7f73062df33d161e7abe658aeae1fc772f7478a6b6",
+      "evidence/ev-0040.txt": "f6dc4e6108424520bd57e66d3190615dfec4aeef94727669addf410d11ec0f7f",
+      "evidence/ev-0041.txt": "5e5565b5e62ddf252c0e3c34720b6bb1fba5bec9debb6da4a226f9375045c972"
+    }
+  },
+  "critic_reconciled_at": "2026-11-15T01:49:04",
+  "verified_pair_cases": [
     {
-      "file": "scope.txt",
-      "bytes": 353,
-      "sha256": "1fa85194f7087956f245e04a54e601f40a7885db6667d143ff4f8fa53e93347a"
+      "id": "V01",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "finding_ids": [
+        "F01",
+        "F02"
+      ],
+      "expected": "Unknown REST route returns controlled not-found JSON (proposed 404) and omits stack/internal paths.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "recorded",
+      "response_transcript": "evidence/ev-0035.txt",
+      "actual": {
+        "http_status": 500,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:12 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Transfer-Encoding": "chunked"
+        },
+        "recorded_body_character_count": 1376,
+        "recorded_body_sha256": "75fa656986fb81f3ea1fa774c67f6c575839e0589c2abc209f20d7ac8b54a303",
+        "json_body": {
+          "error": {
+            "message": "Unexpected path: /rest/qa-contract-missing-20261115",
+            "stack": "Error: Unexpected path: /rest/qa-contract-missing-20261115\n    at /juice-shop/build/routes/angular.js:18:18\n    at /juice-shop/build/lib/utils.js:275:26\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\n    at /juice-shop/build/routes/verify.js:235:5\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\n    at /juice-shop/build/lib/insecurity.js:218:5\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)"
+          }
+        }
+      }
     },
     {
-      "file": "state.json",
-      "bytes": 666,
-      "sha256": "f0957567b744c031c028e8ad9e75778c4ea3aeefaf63e89c81b8cbdcb9a25fa5"
+      "id": "V02",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "baseline",
+      "finding_ids": [
+        "F01"
+      ],
+      "expected": "Registered REST route remains available: anonymous user is empty, successful JSON rather than the synthetic-route error.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "recorded",
+      "response_transcript": "evidence/ev-0036.txt",
+      "actual": {
+        "http_status": 200,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "11",
+          "ETag": "W/\"b-/5bSboVjVhGw3qRgvUfZjE1r1Ns\"",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:13 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5"
+        },
+        "recorded_body_character_count": 11,
+        "recorded_body_sha256": "e436ef2b7de06788f8fc4b305c0a08d3ab7ee580ec3c1057cc9f3fdeac867081",
+        "json_body": {
+          "user": {}
+        }
+      }
     },
     {
-      "file": "inventory/endpoints.json",
-      "bytes": 324308,
-      "sha256": "6854ed8898999f2f3daa16af6a44ef93f50705595c58f2b2eb24f0bba1992496"
+      "id": "V03",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "finding_ids": [
+        "F01",
+        "F02"
+      ],
+      "expected": "Unknown API route returns controlled not-found JSON (proposed 404) and omits stack/internal paths.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "recorded",
+      "response_transcript": "evidence/ev-0037.txt",
+      "actual": {
+        "http_status": 500,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:15 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Transfer-Encoding": "chunked"
+        },
+        "recorded_body_character_count": 1374,
+        "recorded_body_sha256": "5f426f774f827cd1e65e1ac9bbbcac015fae9b34106f88ec776f79c0bfa4c3e0",
+        "json_body": {
+          "error": {
+            "message": "Unexpected path: /api/qa-contract-missing-20261115",
+            "stack": "Error: Unexpected path: /api/qa-contract-missing-20261115\n    at /juice-shop/build/routes/angular.js:18:18\n    at /juice-shop/build/lib/utils.js:275:26\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\n    at /juice-shop/build/routes/verify.js:235:5\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\n    at /juice-shop/build/lib/insecurity.js:218:5\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)"
+          }
+        }
+      }
+    },
+    {
+      "id": "V04",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Products/999999999",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "baseline",
+      "finding_ids": [
+        "F01",
+        "F02"
+      ],
+      "expected": "Confirmed-absent product returns controlled 404 JSON without stack/internal paths; re-evaluate absence if a record is returned.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "recorded",
+      "response_transcript": "evidence/ev-0038.txt",
+      "actual": {
+        "http_status": 404,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "35",
+          "ETag": "W/\"23-iITtJ9HtpCriwzl1rafzPCvr8UA\"",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:16 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5"
+        },
+        "recorded_body_character_count": 35,
+        "recorded_body_sha256": "e3816bf52cbe19de91826e46dd362296ea184e1cda15b0d7beb30d136f2b7dec",
+        "json_body": {
+          "message": "Not Found",
+          "errors": []
+        }
+      }
+    },
+    {
+      "id": "V05",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Addresss",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "finding_ids": [
+        "F03"
+      ],
+      "expected": "Anonymous request returns 401/403 without private records and with intentional authentication-required text, omitting property-access internals.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "recorded",
+      "response_transcript": "evidence/ev-0039.txt",
+      "actual": {
+        "http_status": 401,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "83",
+          "ETag": "W/\"53-mKFj8fyPGCWbBPeaV9vgGrkABh0\"",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:18 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5"
+        },
+        "recorded_body_character_count": 83,
+        "recorded_body_sha256": "65fa11a8ab6a0def8eb78f5e03cde550b3415b5b0f528b3f5ce7e7b3c52da532",
+        "json_body": {
+          "status": "error",
+          "message": "Cannot read properties of undefined (reading 'data')"
+        }
+      }
+    },
+    {
+      "id": "V06",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Cards",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "finding_ids": [
+        "F03"
+      ],
+      "expected": "Anonymous request returns 401/403 without private records and with intentional authentication-required text, omitting property-access internals.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "recorded",
+      "response_transcript": "evidence/ev-0040.txt",
+      "actual": {
+        "http_status": 401,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": "83",
+          "ETag": "W/\"53-mKFj8fyPGCWbBPeaV9vgGrkABh0\"",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:19 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5"
+        },
+        "recorded_body_character_count": 83,
+        "recorded_body_sha256": "65fa11a8ab6a0def8eb78f5e03cde550b3415b5b0f528b3f5ce7e7b3c52da532",
+        "json_body": {
+          "status": "error",
+          "message": "Cannot read properties of undefined (reading 'data')"
+        }
+      }
+    },
+    {
+      "id": "V07",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "baseline",
+      "finding_ids": [
+        "F02",
+        "F03"
+      ],
+      "expected": "Anonymous protected route returns intentional 401 credentials_required JSON, without server stacks or undefined-property text.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "recorded",
+      "response_transcript": "evidence/ev-0041.txt",
+      "actual": {
+        "http_status": 401,
+        "response_headers": {
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Feature-Policy": "payment 'self'",
+          "X-Recruiting": "/#/jobs",
+          "Content-Type": "application/json; charset=utf-8",
+          "Vary": "Accept-Encoding",
+          "Date": "Sat, 14 Nov 2026 19:49:21 GMT",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Transfer-Encoding": "chunked"
+        },
+        "recorded_body_character_count": 234,
+        "recorded_body_sha256": "679c6b7147a8f42947494c3bc8ab44eaff239cfdb704430ab37a87d10885f51f",
+        "json_body": {
+          "error": {
+            "message": "No Authorization header was found",
+            "name": "UnauthorizedError",
+            "code": "credentials_required",
+            "status": 401,
+            "inner": {
+              "message": "No Authorization header was found"
+            }
+          }
+        }
+      }
     }
   ],
-  "critic_reconciled_at": "2026-11-15T01:20:48"
+  "pending_cases": [
+    {
+      "id": "W01",
+      "requests_jsonl_line": 1,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "finding_ids": [
+        "F01",
+        "F02"
+      ],
+      "expected": "Unknown REST route returns controlled not-found JSON (proposed 404) and omits stack/internal paths.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "queued_not_observed",
+      "response_transcript": null,
+      "actual": "No recorded response exists for this newly appended execution. V-series transcripts are prior executions and do not confirm this W-series rerun."
+    },
+    {
+      "id": "W02",
+      "requests_jsonl_line": 2,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "baseline",
+      "finding_ids": [
+        "F01"
+      ],
+      "expected": "Registered REST route remains available: anonymous user is empty, successful JSON rather than the synthetic-route error.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "queued_not_observed",
+      "response_transcript": null,
+      "actual": "No recorded response exists for this newly appended execution. V-series transcripts are prior executions and do not confirm this W-series rerun."
+    },
+    {
+      "id": "W03",
+      "requests_jsonl_line": 3,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "finding_ids": [
+        "F01",
+        "F02"
+      ],
+      "expected": "Unknown API route returns controlled not-found JSON (proposed 404) and omits stack/internal paths.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "queued_not_observed",
+      "response_transcript": null,
+      "actual": "No recorded response exists for this newly appended execution. V-series transcripts are prior executions and do not confirm this W-series rerun."
+    },
+    {
+      "id": "W04",
+      "requests_jsonl_line": 4,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Products/999999999",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "baseline",
+      "finding_ids": [
+        "F01",
+        "F02"
+      ],
+      "expected": "Confirmed-absent product returns controlled 404 JSON without stack/internal paths; re-evaluate absence if a record is returned.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "queued_not_observed",
+      "response_transcript": null,
+      "actual": "No recorded response exists for this newly appended execution. V-series transcripts are prior executions and do not confirm this W-series rerun."
+    },
+    {
+      "id": "W05",
+      "requests_jsonl_line": 5,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Addresss",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "finding_ids": [
+        "F03"
+      ],
+      "expected": "Anonymous request returns 401/403 without private records and with intentional authentication-required text, omitting property-access internals.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "queued_not_observed",
+      "response_transcript": null,
+      "actual": "No recorded response exists for this newly appended execution. V-series transcripts are prior executions and do not confirm this W-series rerun."
+    },
+    {
+      "id": "W06",
+      "requests_jsonl_line": 6,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Cards",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "discriminating",
+      "finding_ids": [
+        "F03"
+      ],
+      "expected": "Anonymous request returns 401/403 without private records and with intentional authentication-required text, omitting property-access internals.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "queued_not_observed",
+      "response_transcript": null,
+      "actual": "No recorded response exists for this newly appended execution. V-series transcripts are prior executions and do not confirm this W-series rerun."
+    },
+    {
+      "id": "W07",
+      "requests_jsonl_line": 7,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "role": "baseline",
+      "finding_ids": [
+        "F02",
+        "F03"
+      ],
+      "expected": "Anonymous protected route returns intentional 401 credentials_required JSON, without server stacks or undefined-property text.",
+      "expectation_basis": "Explicit proposed QA invariant / earlier recorded control, not supplied API specification.",
+      "execution_status": "queued_not_observed",
+      "response_transcript": null,
+      "actual": "No recorded response exists for this newly appended execution. V-series transcripts are prior executions and do not confirm this W-series rerun."
+    }
+  ]
 }
