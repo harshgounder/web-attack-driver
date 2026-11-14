@@ -1,0 +1,35 @@
+# 2026-11-15T01:12:36 GET http://127.0.0.1:3000/rest/user/authentication-details/
+# scope_basis: state.json scope_hosts
+# ---- outgoing request (exact, driver-issued) ----
+GET http://127.0.0.1:3000/rest/user/authentication-details/ HTTP/1.1
+Accept: application/json
+Authorization: Bearer qa-invalid-token
+# ---- raw response ----
+
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Content-Type: application/json; charset=utf-8
+Vary: Accept-Encoding
+Date: Sat, 14 Nov 2026 19:42:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{
+  "error": {
+    "message": "Invalid token: no header in signature 'qa-invalid-token'",
+    "name": "UnauthorizedError",
+    "code": "invalid_token",
+    "status": 401,
+    "inner": {
+      "code": "MISSING_HEADER",
+      "signature": "qa-invalid-token"
+    }
+  }
+}
+# stderr:
+

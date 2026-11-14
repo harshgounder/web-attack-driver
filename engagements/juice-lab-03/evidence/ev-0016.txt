@@ -1,0 +1,26 @@
+# 2026-11-15T01:12:51 GET http://127.0.0.1:3000/rolldown-runtime-kqx1xuJ_.js
+# scope_basis: state.json scope_hosts
+# ---- outgoing request (exact, driver-issued) ----
+GET http://127.0.0.1:3000/rolldown-runtime-kqx1xuJ_.js HTTP/1.1
+# ---- raw response ----
+
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Accept-Ranges: bytes
+Cache-Control: public, max-age=0
+Last-Modified: Sun, 08 Nov 2026 19:11:10 GMT
+ETag: W/"106-1a1bc9258b0"
+Content-Type: application/javascript; charset=UTF-8
+Content-Length: 262
+Vary: Accept-Encoding
+Date: Sat, 14 Nov 2026 19:42:51 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+var __esmMin=(fn,res,err)=>()=>{if(err)throw err[0];try{return fn&&(res=fn(fn=0)),res}catch(e){throw err=[e],e}};var __commonJSMin=(cb,mod)=>()=>(mod||(cb((mod={exports:{}}).exports,mod,mod.exports),cb=null),mod.exports);export{__esmMin as n,__commonJSMin as t};
+# stderr:
+

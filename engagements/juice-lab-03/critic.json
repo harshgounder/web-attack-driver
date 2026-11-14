@@ -1,0 +1,17 @@
+[
+  {
+    "id": "F01",
+    "verdict": "OVERSTATED",
+    "reason": "ev-0025.txt and ev-0030.txt record GET /rest/qa-contract-missing-20261115 returning HTTP 500 JSON with Unexpected path; ev-0026.txt and ev-0031.txt show the same for the /api/ path. All cited paths resolve and excerpts match. However, the claimed routing-status deviation requires an expected unknown-route baseline that is not recorded: D02 (ev-0015.txt) is a missing product inside a registered handler (404), and I01 (ev-0009.txt) is a successful registered whoami handler (200), neither an equivalent unknown-route control. V02/V04 have no cited response transcripts. scope.txt supplies execution limits, not a 404 routing contract. The observed 500s are supported, but the conclusion that these routes incorrectly classify resource absence is not established by these recordings."
+  },
+  {
+    "id": "F02",
+    "verdict": "SOUND",
+    "reason": "ev-0025.txt, ev-0026.txt, ev-0030.txt and ev-0031.txt record requests without Authorization or Cookie headers and HTTP 500 application/json responses containing error.stack, /juice-shop/build/routes/angular.js:18:18, /juice-shop/build/lib/utils.js:275:26, Express dependency frames and other cited filesystem locations. Every cited path resolves and stack excerpt matches. Recorded comparison baselines D02 (ev-0015.txt, 404 JSON) and A01 (ev-0005.txt, 401 credentials_required JSON) omit stacks and those paths. This directly supports the narrow disclosure claim. It does not establish a production exposure, an approved release policy violation, or exploitability on this local dev server."
+  },
+  {
+    "id": "F03",
+    "verdict": "SOUND",
+    "reason": "ev-0007.txt and ev-0032.txt record anonymous GET /api/Addresss; ev-0008.txt and ev-0033.txt record anonymous GET /api/Cards. Each returns HTTP 401 and exactly {\"status\":\"error\",\"message\":\"Cannot read properties of undefined (reading 'data')\"}, with no private records. The recorded baseline A01 (ev-0005.txt) also lacks Authorization/Cookie headers and returns 401 with credentials_required and No Authorization header was found, providing an actual missing-credentials comparison. All cited paths resolve and excerpts match. The narrow error-text claim is supported; the recordings do not establish an authorization bypass, an actual thrown server exception, or a mandated common schema. An authenticated collection baseline is absent, but is not needed for this limited response-text claim."
+  }
+]

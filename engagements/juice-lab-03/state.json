@@ -1,0 +1,44 @@
+{
+  "name": "juice-lab-03",
+  "target": "http://127.0.0.1:3000",
+  "scope_hosts": [
+    "127.0.0.1"
+  ],
+  "created": "2026-11-15T01:03:24",
+  "phase": "done",
+  "request_count": 41,
+  "max_requests": 200,
+  "findings": [],
+  "log": [
+    {
+      "at": "2026-11-15T01:04:43",
+      "event": "phase_complete",
+      "phase": "capture"
+    },
+    {
+      "at": "2026-11-15T01:08:42",
+      "event": "phase_complete",
+      "phase": "inventory"
+    },
+    {
+      "at": "2026-11-15T01:13:11",
+      "event": "phase_complete",
+      "phase": "hypothesis"
+    },
+    {
+      "at": "2026-11-15T01:16:28",
+      "event": "phase_complete",
+      "phase": "test"
+    },
+    {
+      "at": "2026-11-15T01:20:48",
+      "event": "phase_complete",
+      "phase": "prove"
+    },
+    {
+      "at": "2026-11-15T01:23:26",
+      "event": "phase_complete",
+      "phase": "report"
+    }
+  ]
+}

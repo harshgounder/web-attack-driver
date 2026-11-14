@@ -1,0 +1,28 @@
+# 2026-11-15T01:13:06 GET http://127.0.0.1:3000/api/qa-contract-missing-20261115
+# scope_basis: state.json scope_hosts
+# ---- outgoing request (exact, driver-issued) ----
+GET http://127.0.0.1:3000/api/qa-contract-missing-20261115 HTTP/1.1
+Accept: application/json
+# ---- raw response ----
+
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Content-Type: application/json; charset=utf-8
+Vary: Accept-Encoding
+Date: Sat, 14 Nov 2026 19:43:06 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{
+  "error": {
+    "message": "Unexpected path: /api/qa-contract-missing-20261115",
+    "stack": "Error: Unexpected path: /api/qa-contract-missing-20261115\n    at /juice-shop/build/routes/angular.js:18:18\n    at /juice-shop/build/lib/utils.js:275:26\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\n    at /juice-shop/build/routes/verify.js:235:5\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)\n    at /juice-shop/node_modules/express/lib/router/index.js:286:9\n    at router.process_params (/juice-shop/node_modules/express/lib/router/index.js:346:12)\n    at next (/juice-shop/node_modules/express/lib/router/index.js:280:10)\n    at /juice-shop/build/lib/insecurity.js:218:5\n    at Layer.handle [as handle_request] (/juice-shop/node_modules/express/lib/router/layer.js:95:5)\n    at trim_prefix (/juice-shop/node_modules/express/lib/router/index.js:328:13)"
+  }
+}
+# stderr:
+

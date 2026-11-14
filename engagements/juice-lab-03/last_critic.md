@@ -1,0 +1,9 @@
+Created [critic.json](/home/liebert511/web-attack-driver/engagements/juice-lab-03/critic.json) and updated only the three finding `status` fields in [findings.json](/home/liebert511/web-attack-driver/engagements/juice-lab-03/findings.json).
+
+| Finding | Verdict | Reason |
+|---|---|---|
+| F01 — Unknown API/REST resources return internal-server status | **OVERSTATED** | The transcripts confirm 500 responses for both synthetic paths. However, the cited baselines cover a missing product and a successful registered route; neither establishes expected unknown-route behavior. The recordings support the response facts but do not establish the claimed routing-status defect. |
+| F02 — Unknown-path JSON exposes stacks and filesystem paths | **SOUND** | The anonymous responses directly contain `error.stack`, `/juice-shop/` filesystem paths, dependency frames, and source locations. Recorded error baselines omit these details. This supports the disclosure claim, without establishing a production policy violation or exploitability. |
+| F03 — Anonymous address/card errors expose undefined-property text | **SOUND** | Both endpoints repeatedly return 401 with the exact undefined-property message. A recorded anonymous protected-route baseline returns an explicit missing-credentials error. This supports the error-text claim; it does not demonstrate an authorization bypass or prove an actual thrown exception. |
+
+All cited evidence paths resolve, and all quoted excerpts match their recorded lines. Both output files parse successfully, and verification confirmed that no other content in `findings.json` changed.

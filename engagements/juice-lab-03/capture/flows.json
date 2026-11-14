@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "phase": "capture",
+  "target": "http://127.0.0.1:3000",
+  "status": "pending_driver_evidence",
+  "inputs_reviewed": {
+    "scope.txt": "Read in full. Own local QA server; allowed host 127.0.0.1; read-only methods; at most one request per 1.5 seconds; hard cap 200 requests.",
+    "state.json": "Read in full. Phase capture; recorded request_count 0; max_requests 200; findings and log empty.",
+    "capture/": "Empty before this deliverable was written.",
+    "evidence/": "Empty on initial inspection and again after request queue creation."
+  },
+  "contract_limits": "Supplied inputs define target, scope, execution limits and capture task, but contain no application-specific response contract. No HTTP response, framework, handler, login behavior, state behavior, header, error, timing or deviation has been inferred without evidence.",
+  "execution": {
+    "mechanism": "Append-only requests.jsonl for an external driver; sandbox performs no network requests.",
+    "queued_cases": 3,
+    "confirmed_executed_cases": 0,
+    "driver_constraints": {
+      "minimum_interval_seconds": 1.5,
+      "total_request_cap": 200,
+      "allowed_hosts": [
+        "127.0.0.1"
+      ],
+      "methods_queued": [
+        "GET"
+      ]
+    },
+    "constraints_note": "Driver execution, pacing and total request accounting cannot be confirmed from absent transcripts; state.json remains unchanged."
+  },
+  "flows": [
+    {
+      "id": "capture-001",
+      "request_plan_line": 1,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/",
+        "headers": {},
+        "body": ""
+      },
+      "purpose": "Capture the public home document and discover its explicitly referenced assets.",
+      "expected": {
+        "basis": "QA expectation; no application response contract was provided in scope.txt or state.json.",
+        "description": "No home-page status, MIME type, content, or framework contract was supplied. QA expectation to verify: a GET of the public home page returns a usable document, with resolvable references."
+      },
+      "actual": {
+        "status": "pending_transcript",
+        "transcript": null,
+        "http_status": null,
+        "headers": null,
+        "body_observations": [],
+        "description": "No recorded response exists under evidence/ at capture time. Request was appended to requests.jsonl; execution and response are unverified."
+      },
+      "comparison": {
+        "verdict": "not_evaluable",
+        "reason": "Expected-versus-actual comparison requires a recorded response."
+      },
+      "reveals_about_build": [],
+      "analysis_when_recorded": [
+        "Record status, response headers, raw body and redirect targets before interpretation.",
+        "Inspect document title, base URL, scripts, stylesheets, images, icons, manifest, modulepreload and preload references.",
+        "Resolve references relative to the recorded document URL and base element; queue only in-scope public resources.",
+        "Assess content type, caching, security headers and exposed build metadata from actual response headers and content."
+      ]
+    },
+    {
+      "id": "capture-002",
+      "request_plan_line": 2,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/robots.txt",
+        "headers": {},
+        "body": ""
+      },
+      "purpose": "Capture public crawler directives and any explicit public resource references.",
+      "expected": {
+        "basis": "QA expectation; no application response contract was provided in scope.txt or state.json.",
+        "description": "No robots.txt existence or directive contract was supplied. QA expectation to verify if present: crawler directives are served as text. An absent file alone is not a proven contract violation."
+      },
+      "actual": {
+        "status": "pending_transcript",
+        "transcript": null,
+        "http_status": null,
+        "headers": null,
+        "body_observations": [],
+        "description": "No recorded response exists under evidence/ at capture time. Request was appended to requests.jsonl; execution and response are unverified."
+      },
+      "comparison": {
+        "verdict": "not_evaluable",
+        "reason": "Expected-versus-actual comparison requires a recorded response."
+      },
+      "reveals_about_build": [],
+      "analysis_when_recorded": [
+        "Record status, headers and body, including whether an HTML fallback is returned.",
+        "Extract literal directives and sitemap references without treating them as proof that a route exists.",
+        "Keep subsequent requests restricted to the allowed host and read-only methods."
+      ]
+    },
+    {
+      "id": "capture-003",
+      "request_plan_line": 3,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/main.js",
+        "headers": {},
+        "body": ""
+      },
+      "purpose": "Capture the specifically requested frontend bundle path.",
+      "expected": {
+        "basis": "QA expectation; no application response contract was provided in scope.txt or state.json.",
+        "description": "The task requests this path, but no supplied document proves that this exact bundle filename exists. QA expectation to verify if it is the bundle: a successful response contains JavaScript with an appropriate MIME type."
+      },
+      "actual": {
+        "status": "pending_transcript",
+        "transcript": null,
+        "http_status": null,
+        "headers": null,
+        "body_observations": [],
+        "description": "No recorded response exists under evidence/ at capture time. Request was appended to requests.jsonl; execution and response are unverified."
+      },
+      "comparison": {
+        "verdict": "not_evaluable",
+        "reason": "Expected-versus-actual comparison requires a recorded response."
+      },
+      "reveals_about_build": [],
+      "analysis_when_recorded": [
+        "Record status, headers, body and redirects; distinguish JavaScript from an HTML route fallback.",
+        "Record literal chunk, asset, source-map and endpoint references with evidence locations.",
+        "Separate bundle text observations from hypotheses about runtime behavior; a referenced endpoint is not a tested endpoint.",
+        "Capture discovered in-scope public asset dependencies after their references have been recorded."
+      ]
+    }
+  ],
+  "referenced_assets": {
+    "status": "blocked_on_home_and_bundle_transcripts",
+    "observed_references": [],
+    "queued_requests": [],
+    "reason": "No home document or bundle response exists from which to extract genuine asset URLs. No filenames have been guessed beyond the explicit main.js task path.",
+    "capture_rule": "Record each discovered URL and its source transcript/location, resolve relative URLs, deduplicate, and append an in-scope GET case within the remaining request budget. Do not fetch external hosts."
+  },
+  "observations": [
+    {
+      "fact": "No transcript files were available under evidence/.",
+      "source": "Local directory inspection",
+      "interpretation": "Public-page behavior and build architecture are unverified."
+    }
+  ],
+  "findings": [],
+  "coverage_gaps": [
+    "All three queued responses remain unrecorded.",
+    "Referenced assets cannot be enumerated or requested until document or bundle evidence arrives.",
+    "Response statuses, headers, bodies, redirects, timing and build details remain unobserved.",
+    "No application contract deviation can be established with the supplied evidence."
+  ]
+}

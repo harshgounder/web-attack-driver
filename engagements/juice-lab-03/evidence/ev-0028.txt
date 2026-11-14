@@ -1,0 +1,24 @@
+# 2026-11-15T01:13:09 GET http://127.0.0.1:3000/main.js
+# scope_basis: state.json scope_hosts
+# ---- outgoing request (exact, driver-issued) ----
+GET http://127.0.0.1:3000/main.js HTTP/1.1
+If-None-Match: W/"12d192-1a1bc9258b0"
+# ---- raw response ----
+
+HTTP/1.1 304 Not Modified
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Accept-Ranges: bytes
+Cache-Control: public, max-age=0
+Last-Modified: Sun, 08 Nov 2026 19:11:10 GMT
+ETag: W/"12d192-1a1bc9258b0"
+Date: Sat, 14 Nov 2026 19:43:09 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+
+# stderr:
+

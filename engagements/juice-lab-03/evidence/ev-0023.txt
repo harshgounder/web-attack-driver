@@ -1,0 +1,24 @@
+# 2026-11-15T01:13:02 GET http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge
+# scope_basis: state.json scope_hosts
+# ---- outgoing request (exact, driver-issued) ----
+GET http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge HTTP/1.1
+Accept: application/json
+# ---- raw response ----
+
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Content-Type: application/json; charset=utf-8
+Content-Length: 987
+ETag: W/"3db-0BS4Lz4S8/JtIm6wptK3DNVD1aQ"
+Vary: Accept-Encoding
+Date: Sat, 14 Nov 2026 19:43:02 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"success","data":[{"id":10,"key":"nftMintChallenge","name":"Mint the Honey Pot","category":"Improper Input Validation","tags":"Web3,With Coding Challenge,Requires Alchemy API Key,Requires Alchemy API","description":"Mint the Honey Pot NFT by gathering BEEs from the bee haven.","difficulty":3,"mitigationUrl":null,"solved":false,"disabledEnv":null,"tutorialOrder":null,"codingChallengeStatus":0,"hasCodingChallenge":true,"createdAt":"2026-11-14T18:25:45.040Z","updatedAt":"2026-11-14T18:25:45.040Z","ChallengeDependencies":[{"ChallengeId":10,"id":2,"name":"Alchemy API","documentation":"https://howto-web3.owasp-juice.shop","key":"https://www.alchemy.com/","missing":false,"createdAt":"2026-11-14T18:25:45.063Z","updatedAt":"2026-11-14T18:25:45.063Z"},{"ChallengeId":10,"id":1,"name":"Alchemy API Key","documentation":"https://howto-web3.owasp-juice.shop","key":"ALCHEMY_API_KEY","missing":true,"createdAt":"2026-11-14T18:25:45.063Z","updatedAt":"2026-11-14T18:25:45.063Z"}]}]}
+# stderr:
+

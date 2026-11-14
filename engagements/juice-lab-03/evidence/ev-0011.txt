@@ -1,0 +1,26 @@
+# 2026-11-15T01:12:44 GET http://127.0.0.1:3000/rest/user/whoami
+# scope_basis: state.json scope_hosts
+# ---- outgoing request (exact, driver-issued) ----
+GET http://127.0.0.1:3000/rest/user/whoami HTTP/1.1
+Accept: application/json
+X-User-Email: qa-contract-nonexistent@example.invalid
+Authorization: Bearer qa-invalid-token
+# ---- raw response ----
+
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Content-Type: application/json; charset=utf-8
+Content-Length: 11
+ETag: W/"b-/5bSboVjVhGw3qRgvUfZjE1r1Ns"
+Vary: Accept-Encoding
+Date: Sat, 14 Nov 2026 19:42:44 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"user":{}}
+# stderr:
+

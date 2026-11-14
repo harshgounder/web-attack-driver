@@ -1,0 +1,6 @@
+QA test pass, environment record
+system under test: http://127.0.0.1:3000 (our own local dev server)
+allowed hosts: 127.0.0.1
+recorded by: test owner (user)
+date: 2026-11-15T01:03:24
+rules: at most one request per 1.5s, hard cap 200 requests total, read-only methods only (GET/HEAD/OPTIONS) unless a specific write case is marked approved in this file.

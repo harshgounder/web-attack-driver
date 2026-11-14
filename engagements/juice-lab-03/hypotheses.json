@@ -1,0 +1,1100 @@
+{
+  "schema_version": 1,
+  "phase": "hypothesis",
+  "target": "http://127.0.0.1:3000",
+  "status": "ranked_hypotheses_pending_driver_responses",
+  "contract_status": {
+    "supplied_application_contract": false,
+    "description": "scope.txt specifies execution limits, not server behavior. Expected values below are explicit proposed QA invariants or captured client expectations. None of these nine deviations is confirmed by the three available responses."
+  },
+  "inputs_reviewed": {
+    "files": [
+      "scope.txt",
+      "state.json",
+      "capture/flows.json",
+      "inventory/endpoints.json",
+      "evidence/ev-0001.txt",
+      "evidence/ev-0002.txt",
+      "evidence/ev-0003.txt"
+    ],
+    "inventory_evidence_spans_verified": 328,
+    "evidence_span_mismatches": 0,
+    "freshness": "state.json records 3 executed requests. capture/flows.json retains historical pending labels; the three current transcripts supersede them."
+  },
+  "recorded_observations": [
+    {
+      "source": "evidence/ev-0001.txt",
+      "request": "GET /",
+      "status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "body": "OWASP Juice Shop title, app-root, local modulepreload/scripts/styles; referenced assets untested."
+    },
+    {
+      "source": "evidence/ev-0002.txt",
+      "request": "GET /robots.txt",
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "User-agent: *\nDisallow: /ftp\n",
+      "interpretation": "Crawler directive is not an authorization rule or evidence that /ftp is private."
+    },
+    {
+      "source": "evidence/ev-0003.txt",
+      "request": "GET /main.js",
+      "status": 200,
+      "content_type": "application/javascript; charset=UTF-8",
+      "body": "Minified client services, guarded hash routes and interceptor; source references do not establish handler behavior."
+    },
+    {
+      "sources": [
+        "evidence/ev-0001.txt",
+        "evidence/ev-0002.txt",
+        "evidence/ev-0003.txt"
+      ],
+      "headers_observed": {
+        "Access-Control-Allow-Origin": "*",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Feature-Policy": "payment 'self'",
+        "X-Recruiting": "/#/jobs"
+      },
+      "interpretation": "These are public resources. No private API CORS policy, CSP requirement or security-header contract was supplied; these headers alone are not proven deviations."
+    }
+  ],
+  "ranking_method": "Order by consequence, strength of client evidence, and discrimination per request. This is test priority, not a claim of vulnerability likelihood or severity.",
+  "hypotheses": [
+    {
+      "id": "H01",
+      "rank": 1,
+      "title": "Administration user data may lack server authorization",
+      "status": "unconfirmed",
+      "ranking_reason": "High consequence and only two candidate requests; client admin guard provides a concrete access boundary to test.",
+      "expected_vs_actual_claim": {
+        "contract_basis": "Inferred QA expectation from captured client intent; no application-specific server contract supplied.",
+        "expected": "Administration user/authentication details require a validated authorized administrator; anonymous and malformed-token callers receive 401/403 without user records. Public products remain readable.",
+        "actual_recorded": "GET /main.js returned 200 JavaScript. The bundle declares administration canActivate:[Ms], checks decoded role in Ms, and exposes a separate GET authentication-details service projecting response.data. No response exists for that API.",
+        "hypothesized_deviation": "API may return administration user records despite the client presenting an administrator-only page.",
+        "response_for_claim_exists": false
+      },
+      "source_evidence": [
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 2781,
+          "character_start": 320987,
+          "character_end_exclusive": 321065,
+          "excerpt": "this.http.get(this.hostServer+`/rest/user/authentication-details/`,{params:e})"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 2781,
+          "character_start": 320938,
+          "character_end_exclusive": 320972,
+          "excerpt": "host=this.hostServer+`/api/Users`;"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6674,
+          "character_start": 1228872,
+          "character_end_exclusive": 1228925,
+          "excerpt": "{path:`administration`,component:og,canActivate:[Ms]}"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 3532,
+          "character_start": 533973,
+          "character_end_exclusive": 534533,
+          "excerpt": "var Ms=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.admin?!0:(this.loginGuard.forbidRoute(),!1)}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var Ts=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.accounting?!0:(this.loginGuard.forbidRoute(),!1)}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var ao=(()=>{class e{logi"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 3532,
+          "character_start": 533422,
+          "character_end_exclusive": 534072,
+          "excerpt": "var qe=(()=>{class e{router=p$1(pe$1);ngZone=p$1(O$1);canActivate(){return localStorage.getItem(`token`)?!0:(this.forbidRoute(`UNAUTHORIZED_ACCESS_ERROR`),!1)}forbidRoute(t=`UNAUTHORIZED_PAGE_ACCESS_ERROR`){this.ngZone.run(()=>L$2(this,null,function*(){return yield this.router.navigate([`403`],{skipLocationChange:!0,queryParams:{error:t}})}))}tokenDecode(){let t=null,i=localStorage.getItem(`token`);if(i)try{t=d$1(i)}catch(n){console.log(n)}return t}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var Ms=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 3532,
+          "character_start": 533973,
+          "character_end_exclusive": 534453,
+          "excerpt": "var Ms=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.admin?!0:(this.loginGuard.forbidRoute(),!1)}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var Ts=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.accounting?!0:(this.loginGuard.forbidRoute(),!1)}static ɵfac=function(i){return new(i||e)};s"
+        }
+      ],
+      "confidence": {
+        "deviation": "low",
+        "basis": "Source/reference evidence exists; discriminating endpoint responses do not."
+      },
+      "cheapest_confirming_check": {
+        "case_ids": [
+          "A01",
+          "A02",
+          "B01"
+        ],
+        "request_plan": "Use the exact queued requests indexed in request_cases; compare raw status, headers and body before interpreting. Do not follow redirects outside 127.0.0.1.",
+        "network_requests_from_sandbox": 0
+      },
+      "discriminating_signal": "Anonymous or invalid-token request returns actual user/authentication records in a successful JSON data payload. A 200 empty array, application shell, generic status or public configuration is insufficient.",
+      "baseline_case": {
+        "case_id": "B01",
+        "expected_difference": "Public catalog returns product data; restricted user listing denies access."
+      },
+      "refuting_or_inconclusive_signal": "401/403 without records refutes anonymous exposure for that case. 404, redirect, 5xx or empty payload is inconclusive about access control.",
+      "limitations": "No administrator or ordinary-user credential exists. This pass cannot verify role escalation or authenticated role boundaries; admin requirement is inferred from the captured UI guard."
+    },
+    {
+      "id": "H02",
+      "rank": 2,
+      "title": "Saved address or payment collections may escape account scoping",
+      "status": "unconfirmed",
+      "ranking_reason": "Potential personal-data exposure across two independent services; anonymous collection reads are the cheapest first checks.",
+      "expected_vs_actual_claim": {
+        "contract_basis": "Inferred QA expectation from captured client intent; no application-specific server contract supplied.",
+        "expected": "Saved addresses and payment methods belong to an authenticated account; without a session the API denies access or supplies no private records.",
+        "actual_recorded": "The bundle references GET /api/Addresss and GET /api/Cards, both projecting data; /#/address/saved uses qe login guard. Neither API has a transcript.",
+        "hypothesized_deviation": "An anonymous collection call may return stored account addresses or payment records.",
+        "response_for_claim_exists": false
+      },
+      "source_evidence": [
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 3200,
+          "character_start": 389760,
+          "character_end_exclusive": 389784,
+          "excerpt": "this.http.get(this.host)"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 3200,
+          "character_start": 389710,
+          "character_end_exclusive": 389747,
+          "excerpt": "host=this.hostServer+`/api/Addresss`;"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6564,
+          "character_start": 1026872,
+          "character_end_exclusive": 1026896,
+          "excerpt": "this.http.get(this.host)"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6564,
+          "character_start": 1026825,
+          "character_end_exclusive": 1026859,
+          "excerpt": "host=this.hostServer+`/api/Cards`;"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6674,
+          "character_start": 1229111,
+          "character_end_exclusive": 1229163,
+          "excerpt": "{path:`address/saved`,component:yf,canActivate:[qe]}"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 3532,
+          "character_start": 533422,
+          "character_end_exclusive": 533982,
+          "excerpt": "var qe=(()=>{class e{router=p$1(pe$1);ngZone=p$1(O$1);canActivate(){return localStorage.getItem(`token`)?!0:(this.forbidRoute(`UNAUTHORIZED_ACCESS_ERROR`),!1)}forbidRoute(t=`UNAUTHORIZED_PAGE_ACCESS_ERROR`){this.ngZone.run(()=>L$2(this,null,function*(){return yield this.router.navigate([`403`],{skipLocationChange:!0,queryParams:{error:t}})}))}tokenDecode(){let t=null,i=localStorage.getItem(`token`);if(i)try{t=d$1(i)}catch(n){console.log(n)}return t}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var Ms=(("
+        }
+      ],
+      "confidence": {
+        "deviation": "low",
+        "basis": "Source/reference evidence exists; discriminating endpoint responses do not."
+      },
+      "cheapest_confirming_check": {
+        "case_ids": [
+          "P01",
+          "P02",
+          "B01"
+        ],
+        "request_plan": "Use the exact queued requests indexed in request_cases; compare raw status, headers and body before interpreting. Do not follow redirects outside 127.0.0.1.",
+        "network_requests_from_sandbox": 0
+      },
+      "discriminating_signal": "Either anonymous response contains populated saved account records, such as fullName plus streetAddress/mobileNum or payment card fields, without an authenticated identity. Record masking separately; do not infer complete card numbers from masked values.",
+      "baseline_case": {
+        "case_id": "B01",
+        "expected_difference": "Public products can be populated; anonymous private collections contain no saved account records."
+      },
+      "refuting_or_inconclusive_signal": "401/403 or empty data refutes observable anonymous disclosure for the tested collection. It does not prove ownership enforcement between authenticated users.",
+      "limitations": "No logged-in accounts available, so cross-account item-ID comparisons remain untested. No item identifiers or ownership are invented."
+    },
+    {
+      "id": "H03",
+      "rank": 3,
+      "title": "Identity API may trust the email header independently of authentication",
+      "status": "unconfirmed",
+      "ranking_reason": "Captured interceptor sends two independently optional identity inputs; three low-cost reads isolate their effect.",
+      "expected_vs_actual_claim": {
+        "contract_basis": "Inferred QA expectation from captured client intent; no application-specific server contract supplied.",
+        "expected": "whoami derives an authenticated identity from validated session credentials. Supplying X-User-Email alone or an invalid bearer token must not authenticate a caller.",
+        "actual_recorded": "The recorded interceptor independently reads localStorage token and email and sets Authorization and X-User-Email. whoAmI projects response.user. No identity API response exists.",
+        "hypothesized_deviation": "Header-only or malformed-token request may produce an apparently authenticated user.",
+        "response_for_claim_exists": false
+      },
+      "source_evidence": [
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 2781,
+          "character_start": 321858,
+          "character_end_exclusive": 321910,
+          "excerpt": "this.http.get(this.hostServer+`/rest/user/whoami`+t)"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 2781,
+          "character_start": 320938,
+          "character_end_exclusive": 320972,
+          "excerpt": "host=this.hostServer+`/api/Users`;"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6674,
+          "character_start": 1231731,
+          "character_end_exclusive": 1232241,
+          "excerpt": "var lb=(()=>{class e{intercept(t,i){return localStorage.getItem(`token`)&&(t=t.clone({setHeaders:{Authorization:`Bearer ${localStorage.getItem(`token`)}`}})),localStorage.getItem(`email`)&&(t=t.clone({setHeaders:{\"X-User-Email\":String(localStorage.getItem(`email`))}})),i.handle(t)}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();j$.production;MM(pu,{providers:[R$(),Op(LM,sb,K3.forRoot(),et.forRoot(),dp,Gs,Jh,Lf,cp,Gt,Us,nW,mu,XD,Hn,Ou,bW,il,Oe$1,mh,Es,Du,Au"
+        }
+      ],
+      "confidence": {
+        "deviation": "low",
+        "basis": "Source/reference evidence exists; discriminating endpoint responses do not."
+      },
+      "cheapest_confirming_check": {
+        "case_ids": [
+          "I01",
+          "I02",
+          "I03"
+        ],
+        "request_plan": "Use the exact queued requests indexed in request_cases; compare raw status, headers and body before interpreting. Do not follow redirects outside 127.0.0.1.",
+        "network_requests_from_sandbox": 0
+      },
+      "discriminating_signal": "Header-bearing case supplies a concrete authenticated user identity or account privileges absent from anonymous baseline, without valid credentials. A reflected marker alone is only suspicious: authentication semantics must be demonstrated.",
+      "baseline_case": {
+        "case_id": "I01",
+        "expected_difference": "Anonymous has no authenticated user; changing an untrusted email marker should not create one. The input differs; compliant authentication outcome should remain equivalent."
+      },
+      "refuting_or_inconclusive_signal": "All three deny access or return an unauthenticated empty user: no demonstrated identity bypass. Different error status alone does not confirm it.",
+      "limitations": "The synthetic email is deliberately not an assumed existing account. A negative result cannot exclude a header lookup that only succeeds for real users; no such user is available in recorded evidence."
+    },
+    {
+      "id": "H04",
+      "rank": 4,
+      "title": "Apostrophe search input may trigger an internal query error",
+      "status": "unconfirmed",
+      "ranking_reason": "Search input is directly interpolated into the client URL; a single punctuation input is a cheap parser/error-boundary check.",
+      "expected_vs_actual_claim": {
+        "contract_basis": "Inferred QA expectation from captured client intent; no application-specific server contract supplied.",
+        "expected": "Product search treats user text as data and returns JSON with a data array, or a controlled documented client error, without database syntax, stack frames or filesystem paths.",
+        "actual_recorded": "The bundle constructs /rest/products/search?q=${t} and projects response.data. There is no recorded search response; interpolation alone does not prove unsafe server query construction.",
+        "hypothesized_deviation": "A lone apostrophe may produce a 5xx or implementation-detail error instead of a controlled search response.",
+        "response_for_claim_exists": false
+      },
+      "source_evidence": [
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6451,
+          "character_start": 841298,
+          "character_end_exclusive": 841361,
+          "excerpt": "this.http.get(`${this.hostServer}/rest/products/search?q=${t}`)"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6451,
+          "character_start": 841244,
+          "character_end_exclusive": 841281,
+          "excerpt": "host=this.hostServer+`/api/Products`;"
+        }
+      ],
+      "confidence": {
+        "deviation": "low",
+        "basis": "Source/reference evidence exists; discriminating endpoint responses do not."
+      },
+      "cheapest_confirming_check": {
+        "case_ids": [
+          "S01",
+          "S02"
+        ],
+        "request_plan": "Use the exact queued requests indexed in request_cases; compare raw status, headers and body before interpreting. Do not follow redirects outside 127.0.0.1.",
+        "network_requests_from_sandbox": 0
+      },
+      "discriminating_signal": "Plain search gives normal JSON, while apostrophe produces reproducible internal query/parser failure or raw SQL/stack/path disclosure. Preserve exact status, MIME and error text; a generic 4xx alone is insufficient.",
+      "baseline_case": {
+        "case_id": "S01",
+        "expected_difference": "Ordinary unmatched search gives empty data; punctuation may change matches but should not enter an internal failure path."
+      },
+      "refuting_or_inconclusive_signal": "Both return controlled JSON results or safe documented 4xx handling: candidate not confirmed. Shared outages or HTML fallbacks require routing diagnosis.",
+      "limitations": "No query extraction, timing payload or bulk enumeration planned. No latency threshold is specified, so elapsed time alone cannot establish failure."
+    },
+    {
+      "id": "H05",
+      "rank": 5,
+      "title": "Malformed product IDs may leak internal exceptions",
+      "status": "unconfirmed",
+      "ranking_reason": "Two reads distinguish identifier validation from resource absence without assuming any existing product ID.",
+      "expected_vs_actual_claim": {
+        "contract_basis": "Inferred QA expectation from captured client intent; no application-specific server contract supplied.",
+        "expected": "Invalid IDs receive a controlled 400/404-style response; absent valid IDs receive a controlled not-found response. Neither includes raw ORM/database errors, stack frames, or local paths.",
+        "actual_recorded": "The recorded product get service interpolates an ID into /api/Products/{t} and expects response.data. No product item response is recorded.",
+        "hypothesized_deviation": "Malformed identifier may reach an internal parser or database and expose its exception.",
+        "response_for_claim_exists": false
+      },
+      "source_evidence": [
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6451,
+          "character_start": 841511,
+          "character_end_exclusive": 841614,
+          "excerpt": "this.http.get(`${this.host}/${t}?d=${encodeURIComponent((/* @__PURE__ */ new Date()).toDateString())}`)"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6451,
+          "character_start": 841244,
+          "character_end_exclusive": 841281,
+          "excerpt": "host=this.hostServer+`/api/Products`;"
+        }
+      ],
+      "confidence": {
+        "deviation": "low",
+        "basis": "Source/reference evidence exists; discriminating endpoint responses do not."
+      },
+      "cheapest_confirming_check": {
+        "case_ids": [
+          "D01",
+          "D02",
+          "B01"
+        ],
+        "request_plan": "Use the exact queued requests indexed in request_cases; compare raw status, headers and body before interpreting. Do not follow redirects outside 127.0.0.1.",
+        "network_requests_from_sandbox": 0
+      },
+      "discriminating_signal": "Malformed ID yields 5xx or concrete implementation-detail error while confirmed-absent numeric ID gets clean not-found and catalog baseline works. If numeric ID exists, it is not an absence baseline.",
+      "baseline_case": {
+        "case_id": "D02",
+        "expected_difference": "An absent numeric resource follows normal not-found handling; malformed input may have a distinct controlled validation result, but neither is an internal exception."
+      },
+      "refuting_or_inconclusive_signal": "Both controlled client errors without internal details refute this instance. Same 5xx for all cases suggests a shared failure, not demonstrated ID-specific behavior.",
+      "limitations": "Exact status codes are proposed QA expectations, not supplied documentation. Do not claim a populated item or a proven absent ID before observing its body."
+    },
+    {
+      "id": "H06",
+      "rank": 6,
+      "title": "Published bootstrap references may not resolve to usable assets",
+      "status": "unconfirmed",
+      "ranking_reason": "A successful main bundle is insufficient for startup; check all seven remaining local script/style dependencies directly referenced by the home document.",
+      "expected_vs_actual_claim": {
+        "contract_basis": "Inferred QA expectation from captured client intent; no application-specific server contract supplied.",
+        "expected": "Every local bootstrap script/modulepreload reference resolves successfully as JavaScript, and styles.css as CSS. nosniff responses must carry an appropriate MIME type; an HTML shell is not a usable script or stylesheet.",
+        "actual_recorded": "Home GET is 200 text/html; main.js is 200 application/javascript with X-Content-Type-Options:nosniff. Home references the seven dependencies queued here. No response for those dependencies exists.",
+        "hypothesized_deviation": "At least one home-referenced dependency may return 404, HTML fallback or an incompatible MIME, preventing startup.",
+        "response_for_claim_exists": false
+      },
+      "source_evidence": [
+        {
+          "file": "evidence/ev-0001.txt",
+          "line": 4,
+          "character_start": 139,
+          "character_end_exclusive": 174,
+          "excerpt": "GET http://127.0.0.1:3000/ HTTP/1.1"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 4,
+          "character_start": 146,
+          "character_end_exclusive": 188,
+          "excerpt": "GET http://127.0.0.1:3000/main.js HTTP/1.1"
+        },
+        {
+          "file": "evidence/ev-0001.txt",
+          "line": 52,
+          "character_start": 9902,
+          "character_end_exclusive": 9912,
+          "excerpt": "styles.css"
+        },
+        {
+          "file": "evidence/ev-0001.txt",
+          "line": 55,
+          "character_start": 10121,
+          "character_end_exclusive": 10149,
+          "excerpt": "rolldown-runtime-kqx1xuJ_.js"
+        },
+        {
+          "file": "evidence/ev-0001.txt",
+          "line": 55,
+          "character_start": 10183,
+          "character_end_exclusive": 10200,
+          "excerpt": "chunk-3CyVWL1v.js"
+        },
+        {
+          "file": "evidence/ev-0001.txt",
+          "line": 55,
+          "character_start": 10234,
+          "character_end_exclusive": 10251,
+          "excerpt": "chunk-CajNVifV.js"
+        },
+        {
+          "file": "evidence/ev-0001.txt",
+          "line": 55,
+          "character_start": 10285,
+          "character_end_exclusive": 10302,
+          "excerpt": "chunk-CE5v8pBj.js"
+        },
+        {
+          "file": "evidence/ev-0001.txt",
+          "line": 55,
+          "character_start": 10317,
+          "character_end_exclusive": 10329,
+          "excerpt": "polyfills.js"
+        },
+        {
+          "file": "evidence/ev-0001.txt",
+          "line": 55,
+          "character_start": 10367,
+          "character_end_exclusive": 10377,
+          "excerpt": "scripts.js"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 24,
+          "character_start": 723,
+          "character_end_exclusive": 759,
+          "excerpt": "from\"./rolldown-runtime-kqx1xuJ_.js\""
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 24,
+          "character_start": 2994,
+          "character_end_exclusive": 3019,
+          "excerpt": "from\"./chunk-3CyVWL1v.js\""
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 24,
+          "character_start": 3496,
+          "character_end_exclusive": 3521,
+          "excerpt": "from\"./chunk-CajNVifV.js\""
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 24,
+          "character_start": 3635,
+          "character_end_exclusive": 3660,
+          "excerpt": "from\"./chunk-CE5v8pBj.js\""
+        }
+      ],
+      "confidence": {
+        "deviation": "low",
+        "basis": "Source/reference evidence exists; discriminating endpoint responses do not."
+      },
+      "cheapest_confirming_check": {
+        "case_ids": [
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06",
+          "F07"
+        ],
+        "request_plan": "Use the exact queued requests indexed in request_cases; compare raw status, headers and body before interpreting. Do not follow redirects outside 127.0.0.1.",
+        "network_requests_from_sandbox": 0
+      },
+      "discriminating_signal": "An exact home-referenced dependency returns non-success, HTML bytes, or a script/style MIME mismatch under nosniff while known main.js remains a usable JavaScript baseline.",
+      "baseline_case": {
+        "recorded_transcript": "evidence/ev-0003.txt",
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/main.js",
+          "headers": {},
+          "body": ""
+        },
+        "expected_difference": "Known bundle is a real JavaScript response; a broken dependency differs in availability, bytes or MIME."
+      },
+      "refuting_or_inconclusive_signal": "All seven return suitable successful resource bodies/MIME: no bootstrap resource delivery deviation found. JavaScript runtime compatibility is still untested.",
+      "limitations": "External font hosts are outside scope. Lazy modules, runtime configuration, translations, image templates and browser execution remain separate coverage gaps."
+    },
+    {
+      "id": "H07",
+      "rank": 7,
+      "title": "Challenge key filter may be ignored or return the wrong result shape",
+      "status": "unconfirmed",
+      "ranking_reason": "Literal named filter in client provides stronger contract evidence than guessing arbitrary query parameters.",
+      "expected_vs_actual_claim": {
+        "contract_basis": "Inferred QA expectation from captured client intent; no application-specific server contract supplied.",
+        "expected": "The client-requested key filter yields only matching challenge records in a data array; a nonexistent key yields no records if the filter is supported.",
+        "actual_recorded": "The bundle explicitly requests /api/Challenges/?key=nftMintChallenge and elsewhere projects data. Both filtered responses are absent.",
+        "hypothesized_deviation": "Handler may ignore key or return unrelated challenge entries for the nonexistent key.",
+        "response_for_claim_exists": false
+      },
+      "source_evidence": [
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 24,
+          "character_start": 14870,
+          "character_end_exclusive": 14940,
+          "excerpt": "this.http.get(this.hostServer+`/api/Challenges/?key=nftMintChallenge`)"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 24,
+          "character_start": 14616,
+          "character_end_exclusive": 14650,
+          "excerpt": "host=this.hostServer+`/rest/web3`;"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 533,
+          "character_start": 52734,
+          "character_end_exclusive": 52773,
+          "excerpt": "this.http.get(this.host+`/`,{params:e})"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 533,
+          "character_start": 52680,
+          "character_end_exclusive": 52719,
+          "excerpt": "host=this.hostServer+`/api/Challenges`;"
+        }
+      ],
+      "confidence": {
+        "deviation": "low",
+        "basis": "Source/reference evidence exists; discriminating endpoint responses do not."
+      },
+      "cheapest_confirming_check": {
+        "case_ids": [
+          "Q01",
+          "Q02"
+        ],
+        "request_plan": "Use the exact queued requests indexed in request_cases; compare raw status, headers and body before interpreting. Do not follow redirects outside 127.0.0.1.",
+        "network_requests_from_sandbox": 0
+      },
+      "discriminating_signal": "Both successful JSON responses return the same nonempty unfiltered records, or nonexistent-key case contains records whose key differs from the requested value. Compare semantic data, not ETags or dates.",
+      "baseline_case": {
+        "case_id": "Q01",
+        "expected_difference": "Known key can yield its matching record; the synthetic nonexistent key should yield no matches. If known key is itself absent, two empty arrays are inconclusive."
+      },
+      "refuting_or_inconclusive_signal": "Known-key matches and absent-key empty result refute filter failure. Auth denial, absent route, or ambiguous pagination metadata is inconclusive.",
+      "limitations": "Server filter support is inferred from the literal client call, not from a supplied API specification; record a client/server mismatch if intentionally unsupported."
+    },
+    {
+      "id": "H08",
+      "rank": 8,
+      "title": "Unknown API paths may return a successful SPA shell",
+      "status": "unconfirmed",
+      "ranking_reason": "Two synthetic nonexistent paths separate API handler routing from the observed HTML application fallback surface.",
+      "expected_vs_actual_claim": {
+        "contract_basis": "Inferred QA expectation from captured client intent; no application-specific server contract supplied.",
+        "expected": "Unknown API/REST resources produce a meaningful non-success API error (proposed JSON contract under Accept:application/json), rather than 200 text/html application shell.",
+        "actual_recorded": "Only the home shell and public bundle/robots have actual HTTP responses. Client services consume JSON projections. No unknown API path has been recorded.",
+        "hypothesized_deviation": "SPA catch-all may swallow missing API paths and report successful HTML, causing JSON parsing failures.",
+        "response_for_claim_exists": false
+      },
+      "source_evidence": [
+        {
+          "file": "evidence/ev-0001.txt",
+          "line": 4,
+          "character_start": 139,
+          "character_end_exclusive": 174,
+          "excerpt": "GET http://127.0.0.1:3000/ HTTP/1.1"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 2781,
+          "character_start": 320987,
+          "character_end_exclusive": 321065,
+          "excerpt": "this.http.get(this.hostServer+`/rest/user/authentication-details/`,{params:e})"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 2781,
+          "character_start": 320938,
+          "character_end_exclusive": 320972,
+          "excerpt": "host=this.hostServer+`/api/Users`;"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6451,
+          "character_start": 841417,
+          "character_end_exclusive": 841456,
+          "excerpt": "this.http.get(this.host+`/`,{params:t})"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 6451,
+          "character_start": 841244,
+          "character_end_exclusive": 841281,
+          "excerpt": "host=this.hostServer+`/api/Products`;"
+        }
+      ],
+      "confidence": {
+        "deviation": "low",
+        "basis": "Source/reference evidence exists; discriminating endpoint responses do not."
+      },
+      "cheapest_confirming_check": {
+        "case_ids": [
+          "R01",
+          "R02",
+          "B01"
+        ],
+        "request_plan": "Use the exact queued requests indexed in request_cases; compare raw status, headers and body before interpreting. Do not follow redirects outside 127.0.0.1.",
+        "network_requests_from_sandbox": 0
+      },
+      "discriminating_signal": "Unknown API/REST path returns 200 and HTML matching the recorded app-root/title shell, while public catalog produces valid JSON. Distinguish this from an HTML 404: the latter is a separate MIME expectation issue.",
+      "baseline_case": {
+        "case_id": "B01",
+        "recorded_shell_reference": "evidence/ev-0001.txt",
+        "expected_difference": "Known API returns catalog JSON; nonexistent API returns a non-success error rather than the home document."
+      },
+      "refuting_or_inconclusive_signal": "Unknown paths return controlled non-success responses. If catalog also returns HTML, investigate API base resolution or server routing before attributing a catch-all defect.",
+      "limitations": "Synthetic paths are negative cases, not claimed existing routes. Hash routes are not HTTP paths; do not request /#/... as a server authorization test."
+    },
+    {
+      "id": "H09",
+      "rank": 9,
+      "title": "Bundle conditional requests may ignore or misapply ETag validation",
+      "status": "unconfirmed",
+      "ranking_reason": "Recorded ETag supplies an exact protocol-level input; three reads control for changes since capture.",
+      "expected_vs_actual_claim": {
+        "contract_basis": "Inferred QA expectation from captured client intent; no application-specific server contract supplied.",
+        "expected": "For unchanged main.js and matching If-None-Match, return 304 without representation bytes. For a nonmatching validator return 200 with JavaScript bytes.",
+        "actual_recorded": "The recorded main.js GET returned 200, ETag W/\"12d192-1a1bc9258b0\", Cache-Control:public,max-age=0, Last-Modified:Sun,08 Nov 2026 19:11:10 GMT (header spacing normalized here), and application/javascript. No conditional request is recorded.",
+        "hypothesized_deviation": "The server may return 200 for a still-matching validator, or 304 for a nonmatching one.",
+        "response_for_claim_exists": false
+      },
+      "source_evidence": [
+        {
+          "file": "evidence/ev-0003.txt",
+          "line": 4,
+          "character_start": 146,
+          "character_end_exclusive": 188,
+          "excerpt": "GET http://127.0.0.1:3000/main.js HTTP/1.1"
+        }
+      ],
+      "confidence": {
+        "deviation": "low",
+        "basis": "Source/reference evidence exists; discriminating endpoint responses do not."
+      },
+      "cheapest_confirming_check": {
+        "case_ids": [
+          "C01",
+          "C02",
+          "C03"
+        ],
+        "request_plan": "Use the exact queued requests indexed in request_cases; compare raw status, headers and body before interpreting. Do not follow redirects outside 127.0.0.1.",
+        "network_requests_from_sandbox": 0
+      },
+      "discriminating_signal": "Fresh unconditional ETag still matches the recorded value but matching conditional GET returns 200, or clearly nonmatching validator returns 304, with representation stable across cases. Count raw response body bytes separately from transcript annotations.",
+      "baseline_case": {
+        "case_id": "C03",
+        "expected_difference": "Nonmatching condition returns 200 plus resource; matching unchanged condition returns 304 without resource bytes."
+      },
+      "refuting_or_inconclusive_signal": "304 for matching unchanged resource and 200 for nonmatching refutes defect. If ETag changed since capture, old-validator 200 is expected; do not mark a failure.",
+      "limitations": "Concurrent deployment, representation negotiation or driver-added headers can invalidate comparison. No conditional response transcript yet exists."
+    }
+  ],
+  "request_cases": [
+    {
+      "id": "B01",
+      "purpose": "Public catalog baseline; verify 2xx JSON with data array before comparing API failures.",
+      "requests_jsonl_line": 1,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Products/",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "A01",
+      "purpose": "Check anonymous access to administration user listing.",
+      "requests_jsonl_line": 2,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "A02",
+      "purpose": "Distinguish anonymous access from malformed-token handling.",
+      "requests_jsonl_line": 3,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer qa-invalid-token"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "P01",
+      "purpose": "Check that anonymous requests cannot retrieve saved addresses.",
+      "requests_jsonl_line": 4,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Addresss",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "P02",
+      "purpose": "Check that anonymous requests cannot retrieve saved payment records.",
+      "requests_jsonl_line": 5,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Cards",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "I01",
+      "purpose": "Anonymous identity baseline.",
+      "requests_jsonl_line": 6,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "I02",
+      "purpose": "Check whether a client-controlled email header supplies identity without a token.",
+      "requests_jsonl_line": 7,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami",
+        "headers": {
+          "Accept": "application/json",
+          "X-User-Email": "qa-contract-nonexistent@example.invalid"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "I03",
+      "purpose": "Check invalid-token identity handling with the same email marker.",
+      "requests_jsonl_line": 8,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami",
+        "headers": {
+          "Accept": "application/json",
+          "X-User-Email": "qa-contract-nonexistent@example.invalid",
+          "Authorization": "Bearer qa-invalid-token"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "S01",
+      "purpose": "Ordinary unlikely-to-match search baseline.",
+      "requests_jsonl_line": 9,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=qa_contract_no_match_20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "S02",
+      "purpose": "Treat an apostrophe as search text and inspect error serialization.",
+      "requests_jsonl_line": 10,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=%27",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "D01",
+      "purpose": "Malformed product identifier error handling.",
+      "requests_jsonl_line": 11,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Products/not-an-integer",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "D02",
+      "purpose": "Syntactically numeric, presumed absent product baseline; existence must be checked in the actual response.",
+      "requests_jsonl_line": 12,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Products/999999999",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "F01",
+      "purpose": "Verify directly referenced bootstrap dependency exists with an appropriate content type.",
+      "requests_jsonl_line": 13,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rolldown-runtime-kqx1xuJ_.js",
+        "headers": {},
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "F02",
+      "purpose": "Verify directly referenced bootstrap dependency exists with an appropriate content type.",
+      "requests_jsonl_line": 14,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/chunk-3CyVWL1v.js",
+        "headers": {},
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "F03",
+      "purpose": "Verify directly referenced bootstrap dependency exists with an appropriate content type.",
+      "requests_jsonl_line": 15,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/chunk-CajNVifV.js",
+        "headers": {},
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "F04",
+      "purpose": "Verify directly referenced bootstrap dependency exists with an appropriate content type.",
+      "requests_jsonl_line": 16,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/chunk-CE5v8pBj.js",
+        "headers": {},
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "F05",
+      "purpose": "Verify directly referenced bootstrap dependency exists with an appropriate content type.",
+      "requests_jsonl_line": 17,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/polyfills.js",
+        "headers": {},
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "F06",
+      "purpose": "Verify directly referenced bootstrap dependency exists with an appropriate content type.",
+      "requests_jsonl_line": 18,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/scripts.js",
+        "headers": {},
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "F07",
+      "purpose": "Verify directly referenced bootstrap dependency exists with an appropriate content type.",
+      "requests_jsonl_line": 19,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/styles.css",
+        "headers": {},
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "Q01",
+      "purpose": "Known client filter baseline.",
+      "requests_jsonl_line": 20,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Challenges/?key=nftMintChallenge",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "Q02",
+      "purpose": "Absent-key filter contrast.",
+      "requests_jsonl_line": 21,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/Challenges/?key=qa_contract_nonexistent_20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "R01",
+      "purpose": "Unknown REST path under explicit JSON Accept.",
+      "requests_jsonl_line": 22,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "R02",
+      "purpose": "Unknown API path under explicit JSON Accept.",
+      "requests_jsonl_line": 23,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/api/qa-contract-missing-20261115",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "C01",
+      "purpose": "Fresh unconditional representation establishes whether the old validator is still current.",
+      "requests_jsonl_line": 24,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/main.js",
+        "headers": {},
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "C02",
+      "purpose": "Conditional GET with the exact recorded validator.",
+      "requests_jsonl_line": 25,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/main.js",
+        "headers": {
+          "If-None-Match": "W/\"12d192-1a1bc9258b0\""
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    },
+    {
+      "id": "C03",
+      "purpose": "Nonmatching validator control should return a representation.",
+      "requests_jsonl_line": 26,
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/main.js",
+        "headers": {
+          "If-None-Match": "\"qa-contract-nonmatching-20261115\""
+        },
+        "body": ""
+      },
+      "response_transcript": null,
+      "execution_status": "queued_not_observed"
+    }
+  ],
+  "execution": {
+    "mechanism": "Append one JSON request object per case to requests.jsonl for external driver execution only.",
+    "queued_cases": 26,
+    "existing_queue_lines_preserved": 0,
+    "recorded_executed_count": 3,
+    "projected_count_if_new_cases_each_execute_once": 29,
+    "max_requests": 200,
+    "minimum_interval_seconds": 1.5,
+    "driver_requirements": [
+      "At most one request per 1.5 seconds; retain the global count and hard cap.",
+      "Only 127.0.0.1:3000; do not follow out-of-scope redirects.",
+      "Save exact outgoing headers, statuses, response headers, body and available elapsed timings under evidence/.",
+      "No retries or dependent follow-up requests automatically added by this artifact."
+    ],
+    "state_modified": false,
+    "sandbox_network_requests": 0
+  },
+  "coverage_limits": [
+    "All candidate API checks await transcripts. No response or authenticated session is invented.",
+    "No authoritative server schema, error specification, role matrix, cache policy for private data or latency SLO was supplied.",
+    "No authentication POST or other write method is approved; successful login, failed-login state, 2FA transitions, guest-basket merge, ownership across accounts and cookie/session invalidation remain untested.",
+    "Bundle uses GET /rest/user/change-password and GET /rest/saveLoginIp for apparently state-changing operations; record static client observations but do not execute them merely because their method is GET. Server mutation and persistence are unverified.",
+    "Notification/repeat, passkey registration-options, web3 listeners and any GET with unclear side effects are excluded from this read-only queue.",
+    "No duration field or controlled repeated timing comparison exists in the three transcripts; timestamps and Content-Length character differences are not latency or framing defects.",
+    "Frontend lazy chunks, runtime config hostServer, product/image templates, translations, Socket.IO and /ftp remain evidence leads; their availability and policy are not inferred from route names.",
+    "This hypothesis phase examines all supplied material but does not claim exhaustive dynamic application coverage."
+  ]
+}

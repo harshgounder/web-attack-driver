@@ -1,0 +1,8 @@
+[2026-11-15T01:04:40] executor rc=0 dur=75.9s
+[2026-11-15T01:08:42] executor rc=0 dur=239.7s
+[2026-11-15T01:12:33] executor rc=0 dur=230.9s
+[2026-11-15T01:16:22] executor rc=0 dur=191.4s
+[2026-11-15T01:19:12] executor rc=0 dur=163.3s
+[2026-11-15T01:20:48] critic rc=0 dur=87.0s
+[2026-11-15T01:20:48] U07 reconciliation: 3 finding statuses aligned to critic verdicts
+[2026-11-15T01:23:26] executor rc=0 dur=158.8s

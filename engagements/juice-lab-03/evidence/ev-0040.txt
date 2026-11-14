@@ -1,0 +1,24 @@
+# 2026-11-15T01:19:19 GET http://127.0.0.1:3000/api/Cards
+# scope_basis: state.json scope_hosts
+# ---- outgoing request (exact, driver-issued) ----
+GET http://127.0.0.1:3000/api/Cards HTTP/1.1
+Accept: application/json
+# ---- raw response ----
+
+HTTP/1.1 401 Unauthorized
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Content-Type: application/json; charset=utf-8
+Content-Length: 83
+ETag: W/"53-mKFj8fyPGCWbBPeaV9vgGrkABh0"
+Vary: Accept-Encoding
+Date: Sat, 14 Nov 2026 19:49:19 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"error","message":"Cannot read properties of undefined (reading 'data')"}
+# stderr:
+
