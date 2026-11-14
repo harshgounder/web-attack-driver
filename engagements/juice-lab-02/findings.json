@@ -1,0 +1,1285 @@
+{
+  "schema_version": 1,
+  "phase": "test",
+  "status": "request_plans_appended_awaiting_driver_evidence",
+  "target": "http://127.0.0.1:3000",
+  "findings": [
+    {
+      "id": "F-H01",
+      "hypothesis_id": "H01",
+      "priority_rank": 1,
+      "status": "overstated",
+      "claim_under_test": "An existing OAuth account can be authenticated locally using only its email and the predictable client-derived password, without proving possession of a provider access token.",
+      "severity": "unassigned_pending_validation",
+      "evidence_level": "static_client_or_public_resource_only",
+      "supporting_evidence": [
+        {
+          "inventory_id": "ep-021",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 321323,
+              "character_end_exclusive": 321375,
+              "line": 2781,
+              "excerpt": "this.http.post(this.hostServer+`/rest/user/login`,e)"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320938,
+              "character_end_exclusive": 320971,
+              "line": 2781,
+              "excerpt": "host=this.hostServer+`/api/Users`"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 938503,
+              "character_end_exclusive": 938963,
+              "line": 6496,
+              "excerpt": "let t={email:this.loginModel().email,password:this.loginModel().password};this.loginModel().rememberMe?localStorage.setItem(`email`,t.email):localStorage.removeItem(`email`);try{let i=yield AE(this.userService.login(t)),n=this.route.snapshot.queryParamMap.get(`redirectUrl`)??`/search`;yield this.handleAuthentication(i,n)}catch(i){let n=i?.error;if(n?.status&&n?.data&&n.status===`totp_token_required`){localStorage.setItem(`totp_tmp_token`,n.data.tmpToken),y"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 839636,
+              "character_end_exclusive": 839836,
+              "line": 6447,
+              "excerpt": "login(t){this.userService.login({email:t.email,password:btoa(t.email.split(``).reverse().join(``)),oauth:!0}).subscribe({next:i=>{let n=/* @__PURE__ */ new Date;n.setHours(n.getHours()+8),this.cookieS"
+            }
+          ]
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "character_start": 839163,
+          "character_end_exclusive": 839900,
+          "line": 6447,
+          "excerpt": "1(Io);router=p$1(pe$1);route=p$1(Ee$1);ngZone=p$1(O$1);ngOnInit(){this.userService.oauthLogin(this.parseRedirectUrlParams().access_token).subscribe({next:t=>{let i=btoa(t.email.split(``).reverse().join(``));this.userService.save({email:t.email,password:i,passwordRepeat:i}).subscribe({next:()=>{this.login(t)},error:()=>{this.login(t)}})},error:t=>{this.invalidateSession(t),this.ngZone.run(()=>L$2(this,null,function*(){return yield this.router.navigate([`/login`])}))}})}login(t){this.userService.login({email:t.email,password:btoa(t.email.split(``).reverse().join(``)),oauth:!0}).subscribe({next:i=>{let n=/* @__PURE__ */ new Date;n.setHours(n.getHours()+8),this.cookieService.put(`token`,i.token,{expires:n}),localStorage.setItem(`to"
+        }
+      ],
+      "assessment": "Static credential derivation is observed; no existing OAuth email, local login response, usable session or identity validation is captured.",
+      "test_status": "deferred_missing_existing_oauth_fixture",
+      "tests": [],
+      "response_evidence": [],
+      "confirmed": false,
+      "confirmation_oracle": "Confirmed only if the local endpoint issues a usable session for the observed existing OAuth account and whoami resolves that identity without provider proof. A token-shaped body alone is insufficient. Rejection is negative for this fixture; absence of a fixture is inconclusive.",
+      "negative_control": {
+        "request_template": {
+          "method": "POST",
+          "url": "http://127.0.0.1:3000/rest/user/login",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body_fields": {
+            "email": "<same observed email>",
+            "password": "hypothesis-control-wrong-password-7cf81",
+            "oauth": true
+          }
+        },
+        "expected": "Wrong-password attempt fails and provides no usable session; if it succeeds too, investigate broader oauth flag bypass rather than attribute success only to password derivation."
+      },
+      "remaining_prerequisites": [
+        "Obtain an existing OAuth lab account email from returned in-scope evidence or operator-provided fixture. No such email or OAuth account is currently evidenced. Do not register an account or call the external provider."
+      ],
+      "potential_impact_if_confirmed": "Account takeover if confirmed",
+      "next_step": "Retain candidate and satisfy the stated prerequisite before runtime validation.",
+      "verdict_source": "critic.json (driver-applied)"
+    },
+    {
+      "id": "F-H02",
+      "hypothesis_id": "H02",
+      "priority_rank": 2,
+      "status": "overstated",
+      "claim_under_test": "The product-search q parameter reaches an SQL query without safe parameterization, permitting query manipulation.",
+      "severity": "unassigned_pending_validation",
+      "evidence_level": "static_client_or_public_resource_only",
+      "supporting_evidence": [
+        {
+          "inventory_id": "ep-049",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 841298,
+              "character_end_exclusive": 841361,
+              "line": 6451,
+              "excerpt": "this.http.get(`${this.hostServer}/rest/products/search?q=${t}`)"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 841244,
+              "character_end_exclusive": 841280,
+              "line": 6451,
+              "excerpt": "host=this.hostServer+`/api/Products`"
+            }
+          ]
+        }
+      ],
+      "assessment": "Five differential GET plans appended. No search response, database error, query evaluation or data extraction has been observed.",
+      "test_status": "queued_unconfirmed",
+      "tests": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "response_evidence": [],
+      "confirmed": false,
+      "confirmation_oracle": "Matched true/false SQL predicates produce reproducible semantic differences compatible with query evaluation. A quote-triggered database error supports unsafe parsing/error disclosure but does not alone prove data extraction or successful injection. Equal responses may mean safe handling or wrong syntax.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/products/search?q=apple%22",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "expected": "A non-SQL-closing punctuation control behaves as literal search input; use the plain apple baseline to account for normal search filtering."
+      },
+      "remaining_prerequisites": [],
+      "potential_impact_if_confirmed": "Query manipulation and possible data disclosure",
+      "next_step": "Review driver evidence for T01, T02, T03, T04, T05 before drawing conclusions.",
+      "verdict_source": "critic.json (driver-applied)"
+    },
+    {
+      "id": "F-H03",
+      "hypothesis_id": "H03",
+      "priority_rank": 3,
+      "status": "overstated",
+      "claim_under_test": "An attacker-controlled search-page q value can execute script through the observed bypassSecurityTrustHtml to innerHTML dataflow.",
+      "severity": "unassigned_pending_validation",
+      "evidence_level": "static_client_or_public_resource_only",
+      "supporting_evidence": [
+        {
+          "file": "evidence/ev-0003.txt",
+          "character_start": 920310,
+          "character_end_exclusive": 920548,
+          "line": 6491,
+          "excerpt": "id;function M1(e,a){if(e&1&&(Va$1(0,`div`)(1,`span`),_T(2),BT(3,`translate`),lf(),iy(4,`span`,7),lf()),e&2){let t=KS();wi$1(2),mf(``,HT(3,2,`TITLE_SEARCH_RESULTS`),` - `),wi$1(2),oy(`innerHTML`,t.searchValue,Yw)}}function T1(e,a){e&1&&(Va"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "character_start": 923009,
+          "character_end_exclusive": 923301,
+          "line": 6491,
+          "excerpt": "bserver.disconnect()}filterTable(){let t=this.route.snapshot.queryParams.q;t?(t=t.trim(),this.ngZone.runOutsideAngular(()=>{this.io.socket().emit(`verifyLocalXssChallenge`,t)}),this.dataSource.filter=t.toLowerCase(),this.searchValue=this.sanitizer.bypassSecurityTrustHtml(t),this.gridDataSour"
+        }
+      ],
+      "assessment": "Direct query-param to trusted-HTML to innerHTML flow is observed. HTTP plans cannot execute a URL fragment; no DOM or script execution evidence exists.",
+      "test_status": "static_candidate_runtime_unverified",
+      "tests": [],
+      "response_evidence": [],
+      "confirmed": false,
+      "confirmation_oracle": "Runtime marker document.documentElement.dataset.hypothesis becomes H03 because the injected handler executes. DOM element insertion alone establishes HTML injection only. A blocked handler may indicate CSP or browser behavior; record actual policy and console evidence.",
+      "negative_control": {
+        "browser_navigation": "http://127.0.0.1:3000/#/search?q=H03-plain-text-control",
+        "procedure": "Use a clean page for each run; verify no H03 dataset marker exists before and after the plain-text control.",
+        "expected": "Text renders without executing or creating the marker."
+      },
+      "remaining_prerequisites": [],
+      "potential_impact_if_confirmed": "DOM XSS and potential exposure of browser-readable credentials",
+      "next_step": "Retain candidate and satisfy the stated prerequisite before runtime validation.",
+      "verdict_source": "critic.json (driver-applied)"
+    },
+    {
+      "id": "F-H04",
+      "hypothesis_id": "H04",
+      "priority_rank": 4,
+      "status": "refuted",
+      "claim_under_test": "The server exposes authentication-detail records to anonymous clients despite client-side administrative route guards.",
+      "severity": "unassigned_pending_validation",
+      "evidence_level": "static_client_or_public_resource_only",
+      "supporting_evidence": [
+        {
+          "inventory_id": "ep-018",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320987,
+              "character_end_exclusive": 321065,
+              "line": 2781,
+              "excerpt": "this.http.get(this.hostServer+`/rest/user/authentication-details/`,{params:e})"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320938,
+              "character_end_exclusive": 320971,
+              "line": 2781,
+              "excerpt": "host=this.hostServer+`/api/Users`"
+            }
+          ]
+        },
+        {
+          "source": "inventory/endpoints.json authentication_observations[1]",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 533422,
+              "character_end_exclusive": 534602,
+              "line": 3532,
+              "excerpt": "var qe=(()=>{class e{router=p$1(pe$1);ngZone=p$1(O$1);canActivate(){return localStorage.getItem(`token`)?!0:(this.forbidRoute(`UNAUTHORIZED_ACCESS_ERROR`),!1)}forbidRoute(t=`UNAUTHORIZED_PAGE_ACCESS_ERROR`){this.ngZone.run(()=>L$2(this,null,function*(){return yield this.router.navigate([`403`],{skipLocationChange:!0,queryParams:{error:t}})}))}tokenDecode(){let t=null,i=localStorage.getItem(`token`);if(i)try{t=d$1(i)}catch(n){console.log(n)}return t}static \u0275fac=function(i){return new(i||e)};static \u0275prov=C$1({token:e,factory:e.\u0275fac})}return e})();var Ms=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.admin?!0:(this.loginGuard.forbidRoute(),!1)}static \u0275fac=function(i){return new(i||e)};static \u0275prov=C$1({token:e,factory:e.\u0275fac})}return e})();var Ts=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.accounting?!0:(this.loginGuard.forbidRoute(),!1)}static \u0275fac=function(i){return new(i||e)};static \u0275prov=C$1({token:e,factory:e.\u0275fac})}return e})();var ao=(()=>{class e{loginGuard=p$1(qe);isDeluxe(){let t=this.loginGuard.tokenDecode();return "
+            }
+          ]
+        }
+      ],
+      "assessment": "Anonymous and malformed-bearer controls appended. No authentication-detail response or private user record is captured.",
+      "test_status": "queued_unconfirmed",
+      "tests": [
+        "T06",
+        "T07"
+      ],
+      "response_evidence": [],
+      "confirmed": false,
+      "confirmation_oracle": "Anonymous response contains actual user authentication records beyond intentionally public profile data. A 200 SPA document, empty result, admin route rendering, or public configuration alone is insufficient. 401/403 is negative for anonymous access.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+            "headers": {
+              "Authorization": "Bearer hypothesis-invalid-token"
+            },
+            "body": ""
+          }
+        ],
+        "expected": "Invalid token is rejected or reveals no authentication records. If both requests disclose records, record auth-insensitive disclosure rather than require a differential."
+      },
+      "remaining_prerequisites": [],
+      "potential_impact_if_confirmed": "Sensitive user/authentication metadata disclosure",
+      "next_step": "Review driver evidence for T06, T07 before drawing conclusions.",
+      "verdict_source": "critic.json (driver-applied)"
+    },
+    {
+      "id": "F-H05",
+      "hypothesis_id": "H05",
+      "priority_rank": 5,
+      "status": "refuted",
+      "claim_under_test": "Basket identifiers select private basket data without a server-side authentication or ownership check.",
+      "severity": "unassigned_pending_validation",
+      "evidence_level": "static_client_or_public_resource_only",
+      "supporting_evidence": [
+        {
+          "inventory_id": "ep-041",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 529967,
+              "character_end_exclusive": 530019,
+              "line": 3532,
+              "excerpt": "this.http.get(`${this.hostServer}/rest/basket/${t}`)"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 529883,
+              "character_end_exclusive": 529922,
+              "line": 3532,
+              "excerpt": "host=this.hostServer+`/api/BasketItems`"
+            }
+          ]
+        },
+        {
+          "source": "inventory/endpoints.json authentication_observations[2]",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 939799,
+              "character_end_exclusive": 940359,
+              "line": 6496,
+              "excerpt": "handleAuthentication(t,i){return L$2(this,null,function*(){localStorage.setItem(`token`,t.token);let n=/* @__PURE__ */ new Date;n.setHours(n.getHours()+8),this.cookieService.put(`token`,t.token,{expires:n}),sessionStorage.setItem(`bid`,t.bid),yield AE(this.basketService.mergeGuestBasketIntoUserBasket(t.bid).pipe(tl$1(l=>(console.log(l),yt(void 0))))),yield this.completeLogin(i)})}completeLogin(t){return this.basketService.updateNumberOfCartItems(),this.userService.isLoggedIn.next(!0),this.router.navigateByUrl(t)}googleLogin(){this.windowRefService.native"
+            }
+          ]
+        }
+      ],
+      "assessment": "Three anonymous basket-ID probes appended. IDs 0, 1 and 2 are guesses, not known allocated objects; cross-account ownership validation needs existing fixtures.",
+      "test_status": "queued_unconfirmed",
+      "tests": [
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "response_evidence": [],
+      "confirmed": false,
+      "confirmation_oracle": "Anonymous response reveals a nonpublic existing basket or account A can read basket B with identity/ownership established independently. Distinct IDs returning data without ownership evidence are an exposure lead, not proof of cross-account IDOR. All guessed IDs absent is inconclusive.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/basket/0",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "expected": "Invalid/unallocated control returns no actual basket. Allocation of 0 is not known; verify from response rather than assume. A uniform shell/error for all IDs is not confirmation."
+      },
+      "remaining_prerequisites": [],
+      "potential_impact_if_confirmed": "Disclosure of another user basket and associated metadata",
+      "next_step": "Review driver evidence for T09, T10, T11 before drawing conclusions.",
+      "verdict_source": "critic.json (driver-applied)"
+    },
+    {
+      "id": "F-H06",
+      "hypothesis_id": "H06",
+      "priority_rank": 6,
+      "status": "overstated",
+      "claim_under_test": "The robots-disclosed /ftp path serves a browsable listing containing internal or unintended downloadable material without authentication.",
+      "severity": "unassigned_pending_validation",
+      "evidence_level": "static_client_or_public_resource_only",
+      "supporting_evidence": [
+        {
+          "inventory_id": "ep-extra-097",
+          "evidence": [
+            {
+              "file": "evidence/ev-0002.txt",
+              "character_start": 599,
+              "character_end_exclusive": 613,
+              "line": 22,
+              "excerpt": "Disallow: /ftp"
+            }
+          ]
+        },
+        {
+          "file": "evidence/ev-0002.txt",
+          "observation": "HTTP 200 text/plain response with User-agent: * and Disallow: /ftp."
+        }
+      ],
+      "assessment": "Directory and candidate absent-path probes appended. robots disclosure is observed; directory listing and sensitive file contents are not.",
+      "test_status": "queued_unconfirmed",
+      "tests": [
+        "T12",
+        "T13"
+      ],
+      "response_evidence": [],
+      "confirmed": false,
+      "confirmation_oracle": "Anonymous response exposes a real directory listing and at least one observed file contains unintended internal information. If only a listing is seen, report listing exposure and leave sensitive-content claim unconfirmed. Authentication denial or SPA shell is negative for this exact request.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/hypothesis-nonexistent-7cf81/",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "expected": "Absent path differs from a real directory listing; compare root shell fingerprints so SPA fallback cannot masquerade as listing."
+      },
+      "remaining_prerequisites": [],
+      "potential_impact_if_confirmed": "Internal file or document disclosure",
+      "next_step": "Review driver evidence for T12, T13 before drawing conclusions.",
+      "verdict_source": "critic.json (driver-applied)"
+    },
+    {
+      "id": "F-H07",
+      "hypothesis_id": "H07",
+      "priority_rank": 7,
+      "status": "overstated",
+      "claim_under_test": "The backend treats the caller-controlled X-User-Email header as sufficient identity for whoami without a valid bearer token.",
+      "severity": "unassigned_pending_validation",
+      "evidence_level": "static_client_or_public_resource_only",
+      "supporting_evidence": [
+        {
+          "inventory_id": "ep-024",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 321858,
+              "character_end_exclusive": 321910,
+              "line": 2781,
+              "excerpt": "this.http.get(this.hostServer+`/rest/user/whoami`+t)"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320938,
+              "character_end_exclusive": 320971,
+              "line": 2781,
+              "excerpt": "host=this.hostServer+`/api/Users`"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 321793,
+              "character_end_exclusive": 322023,
+              "line": 2781,
+              "excerpt": "whoAmI(e){let t=e&&e.length>0?`?fields=${e.join(`,`)}`:``;return this.http.get(this.hostServer+`/rest/user/whoami`+t).pipe(X$1(o=>o.user),tl$1(o=>{throw o}))}oauthLogin(e){return this.http.get(`https://www.googleapis.com/oauth2/v1"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 968728,
+              "character_end_exclusive": 968928,
+              "line": 6516,
+              "excerpt": "initComplaint(){this.userService.whoAmI([`id`,`email`]).subscribe({next:t=>{this.complaint={},this.complaint.UserId=t.id,this.userEmail=t.email,this.customerControl.setValue(this.userEmail)},error:t=>"
+            }
+          ]
+        },
+        {
+          "source": "inventory/endpoints.json authentication_observations[0]",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1231731,
+              "character_end_exclusive": 1232261,
+              "line": 6674,
+              "excerpt": "var lb=(()=>{class e{intercept(t,i){return localStorage.getItem(`token`)&&(t=t.clone({setHeaders:{Authorization:`Bearer ${localStorage.getItem(`token`)}`}})),localStorage.getItem(`email`)&&(t=t.clone({setHeaders:{\"X-User-Email\":String(localStorage.getItem(`email`))}})),i.handle(t)}static \u0275fac=function(i){return new(i||e)};static \u0275prov=C$1({token:e,factory:e.\u0275fac})}return e})();j$.production;MM(pu,{providers:[R$(),Op(LM,sb,K3.forRoot(),et.forRoot(),dp,Gs,Jh,Lf,cp,Gt,Us,nW,mu,XD,Hn,Ou,bW,il,Oe$1,mh,Es,Du,Au,Vs,_s,Xh,ou,Ot,k3,x"
+            }
+          ]
+        }
+      ],
+      "assessment": "No-header and synthetic-header controls appended. The synthetic email is not known absent; positive existing-user identity test requires a returned or provided fixture.",
+      "test_status": "controls_queued_existing_email_missing",
+      "tests": [
+        "T14",
+        "T15"
+      ],
+      "response_evidence": [],
+      "confirmed": false,
+      "confirmation_oracle": "Header-only request resolves to an actual existing user identity/private record while controls do not. Merely echoing the supplied email without a server-resolved user ID is insufficient. Conflicting-token test requires independently established identities.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/whoami?fields=id,email",
+            "headers": {},
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/whoami?fields=id,email",
+            "headers": {
+              "X-User-Email": "hypothesis-7cf81-no-account@invalid.example"
+            },
+            "body": ""
+          }
+        ],
+        "expected": "Neither control resolves an existing account; header control is a synthetic candidate, not known absent until verified."
+      },
+      "remaining_prerequisites": [],
+      "potential_impact_if_confirmed": "Identity spoofing and potential access-control bypass",
+      "next_step": "Review driver evidence for T14, T15 before drawing conclusions.",
+      "verdict_source": "critic.json (driver-applied)"
+    },
+    {
+      "id": "F-H08",
+      "hypothesis_id": "H08",
+      "priority_rank": 8,
+      "status": "proven",
+      "claim_under_test": "Protected API authorization accepts an unsigned attacker-generated JWT rather than verifying its signature.",
+      "severity": "unassigned_pending_validation",
+      "evidence_level": "static_client_or_public_resource_only",
+      "supporting_evidence": [
+        {
+          "inventory_id": "ep-018",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320987,
+              "character_end_exclusive": 321065,
+              "line": 2781,
+              "excerpt": "this.http.get(this.hostServer+`/rest/user/authentication-details/`,{params:e})"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320938,
+              "character_end_exclusive": 320971,
+              "line": 2781,
+              "excerpt": "host=this.hostServer+`/api/Users`"
+            }
+          ]
+        },
+        {
+          "source": "inventory/endpoints.json authentication_observations[1]",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 533422,
+              "character_end_exclusive": 534602,
+              "line": 3532,
+              "excerpt": "var qe=(()=>{class e{router=p$1(pe$1);ngZone=p$1(O$1);canActivate(){return localStorage.getItem(`token`)?!0:(this.forbidRoute(`UNAUTHORIZED_ACCESS_ERROR`),!1)}forbidRoute(t=`UNAUTHORIZED_PAGE_ACCESS_ERROR`){this.ngZone.run(()=>L$2(this,null,function*(){return yield this.router.navigate([`403`],{skipLocationChange:!0,queryParams:{error:t}})}))}tokenDecode(){let t=null,i=localStorage.getItem(`token`);if(i)try{t=d$1(i)}catch(n){console.log(n)}return t}static \u0275fac=function(i){return new(i||e)};static \u0275prov=C$1({token:e,factory:e.\u0275fac})}return e})();var Ms=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.admin?!0:(this.loginGuard.forbidRoute(),!1)}static \u0275fac=function(i){return new(i||e)};static \u0275prov=C$1({token:e,factory:e.\u0275fac})}return e})();var Ts=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.accounting?!0:(this.loginGuard.forbidRoute(),!1)}static \u0275fac=function(i){return new(i||e)};static \u0275prov=C$1({token:e,factory:e.\u0275fac})}return e})();var ao=(()=>{class e{loginGuard=p$1(qe);isDeluxe(){let t=this.loginGuard.tokenDecode();return "
+            }
+          ]
+        }
+      ],
+      "assessment": "Anonymous, malformed-token, unsigned-token and whoami comparisons appended. Synthetic id/role/schema are guesses; client guards do not establish JWT acceptance.",
+      "test_status": "queued_unconfirmed",
+      "tests": [
+        "T06",
+        "T07",
+        "T08",
+        "T14",
+        "T16"
+      ],
+      "response_evidence": [],
+      "confirmed": false,
+      "confirmation_oracle": "Unsigned token changes a denied API request into genuine privileged record access, with server identity/role independently established where possible. Rendering an admin client route or decoding token text is not proof. Rejection excludes only this alg-none shape, not all JWT attacks.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+            "headers": {},
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+            "headers": {
+              "Authorization": "Bearer hypothesis-invalid-token"
+            },
+            "body": ""
+          }
+        ],
+        "expected": "Both controls deny protected records. Reuse H04 responses when equivalent to avoid duplicate probes."
+      },
+      "remaining_prerequisites": [],
+      "potential_impact_if_confirmed": "Forged authentication or administrative access",
+      "next_step": "Review driver evidence for T06, T07, T08, T14, T16 before drawing conclusions.",
+      "verdict_source": "critic.json (driver-applied)"
+    },
+    {
+      "id": "F-H09",
+      "hypothesis_id": "H09",
+      "priority_rank": 9,
+      "status": "overstated",
+      "claim_under_test": "The password-recovery security-question endpoint reveals whether a supplied email is registered through distinguishable responses.",
+      "severity": "unassigned_pending_validation",
+      "evidence_level": "static_client_or_public_resource_only",
+      "supporting_evidence": [
+        {
+          "inventory_id": "ep-059",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 872692,
+              "character_end_exclusive": 872762,
+              "line": 6467,
+              "excerpt": "this.http.get(this.hostServer+`/rest/user/security-question?email=`+t)"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 872534,
+              "character_end_exclusive": 872579,
+              "line": 6467,
+              "excerpt": "host=this.hostServer+`/api/SecurityQuestions`"
+            }
+          ]
+        }
+      ],
+      "assessment": "Recovery endpoint call site exists. No existing email, independently absent control, question response or duration measurement is captured; an absent-only probe would not test enumeration.",
+      "test_status": "deferred_missing_existing_account_fixture",
+      "tests": [],
+      "response_evidence": [],
+      "confirmed": false,
+      "confirmation_oracle": "Known existing account consistently returns a question or distinguishable existence signal while independently absent control does not. This demonstrates an enumeration channel; question text alone does not establish password recovery bypass. Timing alone needs repeated durations and jitter controls.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/security-question?email=hypothesis-7cf81-no-account%40invalid.example",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "expected": "No registered account question; candidate absence must be checked rather than asserted."
+      },
+      "remaining_prerequisites": [],
+      "potential_impact_if_confirmed": "Account enumeration and disclosure of recovery-question metadata",
+      "next_step": "Retain candidate and satisfy the stated prerequisite before runtime validation.",
+      "verdict_source": "critic.json (driver-applied)"
+    },
+    {
+      "id": "F-H10",
+      "hypothesis_id": "H10",
+      "priority_rank": 10,
+      "status": "overstated",
+      "claim_under_test": "The /redirect to parameter accepts arbitrary destinations or confuses URL authority parsing, allowing an open redirect.",
+      "severity": "unassigned_pending_validation",
+      "evidence_level": "static_client_or_public_resource_only",
+      "supporting_evidence": [
+        {
+          "inventory_id": "ep-extra-100",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 627169,
+              "character_end_exclusive": 627223,
+              "line": 4361,
+              "excerpt": "./redirect?to=https://github.com/juice-shop/juice-shop"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1046283,
+              "character_end_exclusive": 1046363,
+              "line": 6568,
+              "excerpt": "./redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1046539,
+              "character_end_exclusive": 1046621,
+              "line": 6568,
+              "excerpt": "./redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1046798,
+              "character_end_exclusive": 1046883,
+              "line": 6568,
+              "excerpt": "./redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1048912,
+              "character_end_exclusive": 1048963,
+              "line": 6568,
+              "excerpt": "./redirect?to=http://shop.spreadshirt.com/juiceshop"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1049005,
+              "character_end_exclusive": 1049055,
+              "line": 6568,
+              "excerpt": "./redirect?to=http://shop.spreadshirt.de/juiceshop"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1049067,
+              "character_end_exclusive": 1049137,
+              "line": 6568,
+              "excerpt": "./redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1049184,
+              "character_end_exclusive": 1049227,
+              "line": 6568,
+              "excerpt": "./redirect?to=http://leanpub.com/juice-shop"
+            }
+          ]
+        }
+      ],
+      "assessment": "Client redirect links are observed. No redirect response or driver redirect policy is captured. Defer local-only validation until initial Location capture and hop-by-hop scope enforcement are verified; off-origin exploitation is outside this test batch.",
+      "test_status": "deferred_lower_priority_and_redirect_handling_unknown",
+      "tests": [],
+      "response_evidence": [],
+      "confirmed": false,
+      "confirmation_oracle": "A 3xx response with Location equal to the supplied candidate establishes accepted destination behavior. Acceptance of the userinfo candidate while plain local candidate is denied supports substring-based allowlist confusion, but does not itself prove off-origin exploitability. 200 HTML requires inspection for actual meta/script redirect and is not confirmation by status alone.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/redirect",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "expected": "Missing to is rejected or yields a documented default, distinct from accepting the supplied target; inspect Location rather than status only."
+      },
+      "remaining_prerequisites": [],
+      "potential_impact_if_confirmed": "Potential redirect-based phishing or navigation trust bypass; external impact remains untested",
+      "next_step": "Retain candidate and satisfy the stated prerequisite before runtime validation.",
+      "verdict_source": "critic.json (driver-applied)"
+    }
+  ],
+  "observations_before_interpretation": [
+    {
+      "id": "O1",
+      "file": "evidence/ev-0001.txt",
+      "response_status": 200,
+      "response_headers_exact": [
+        "Access-Control-Allow-Origin: *",
+        "X-Content-Type-Options: nosniff",
+        "X-Frame-Options: SAMEORIGIN",
+        "Feature-Policy: payment 'self'",
+        "X-Recruiting: /#/jobs",
+        "Accept-Ranges: bytes",
+        "Cache-Control: public, max-age=0",
+        "Last-Modified: Sun, 08 Nov 2026 19:11:10 GMT",
+        "ETag: W/\"2700-1a1bc9258b0\"",
+        "Content-Type: text/html; charset=UTF-8",
+        "Content-Length: 9984",
+        "Vary: Accept-Encoding",
+        "Date: Sat, 14 Nov 2026 19:09:15 GMT",
+        "Connection: keep-alive",
+        "Keep-Alive: timeout=5"
+      ],
+      "observation": "Root HTML contains an empty app-root and module/script references; no application-rendered DOM or API response exists here."
+    },
+    {
+      "id": "O2",
+      "file": "evidence/ev-0002.txt",
+      "response_status": 200,
+      "response_headers_exact": [
+        "Access-Control-Allow-Origin: *",
+        "X-Content-Type-Options: nosniff",
+        "X-Frame-Options: SAMEORIGIN",
+        "Feature-Policy: payment 'self'",
+        "X-Recruiting: /#/jobs",
+        "Content-Type: text/plain; charset=utf-8",
+        "Content-Length: 28",
+        "ETag: W/\"1c-8HgF6mNyhsSFK0pascC9uB0wjX0\"",
+        "Vary: Accept-Encoding",
+        "Date: Sat, 14 Nov 2026 19:09:17 GMT",
+        "Connection: keep-alive",
+        "Keep-Alive: timeout=5"
+      ],
+      "observation": "robots.txt body contains User-agent: * and Disallow: /ftp. Accessibility or sensitive content at /ftp is not established."
+    },
+    {
+      "id": "O3",
+      "file": "evidence/ev-0003.txt",
+      "response_status": 200,
+      "response_headers_exact": [
+        "Access-Control-Allow-Origin: *",
+        "X-Content-Type-Options: nosniff",
+        "X-Frame-Options: SAMEORIGIN",
+        "Feature-Policy: payment 'self'",
+        "X-Recruiting: /#/jobs",
+        "Accept-Ranges: bytes",
+        "Cache-Control: public, max-age=0",
+        "Last-Modified: Sun, 08 Nov 2026 19:11:10 GMT",
+        "ETag: W/\"12d192-1a1bc9258b0\"",
+        "Content-Type: application/javascript; charset=UTF-8",
+        "Content-Length: 1233298",
+        "Vary: Accept-Encoding",
+        "Date: Sat, 14 Nov 2026 19:09:18 GMT",
+        "Connection: keep-alive",
+        "Keep-Alive: timeout=5"
+      ],
+      "observation": "main.js is returned JavaScript. Client call sites and dataflows are static evidence, not observations of backend authorization or browser execution."
+    },
+    {
+      "id": "O4",
+      "file": "evidence/ev-0003.txt",
+      "character_start": 923009,
+      "character_end_exclusive": 923301,
+      "observation": "Search filter obtains route.snapshot.queryParams.q and assigns sanitizer.bypassSecurityTrustHtml(t) to searchValue."
+    },
+    {
+      "id": "O5",
+      "file": "evidence/ev-0003.txt",
+      "character_start": 920310,
+      "character_end_exclusive": 920548,
+      "observation": "Search template binds searchValue to innerHTML."
+    },
+    {
+      "id": "O6",
+      "file": "evidence/ev-0003.txt",
+      "character_start": 839163,
+      "character_end_exclusive": 839900,
+      "observation": "OAuth client derives a password as base64(reverse(email)), attempts registration, and calls local login with oauth:true. This does not establish an existing account or backend acceptance."
+    }
+  ],
+  "tests": [
+    {
+      "id": "T01",
+      "hypotheses": [
+        "H02"
+      ],
+      "purpose": "Literal apple baseline: record status, content type, JSON shape, product IDs/count and errors.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=apple",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 1
+      }
+    },
+    {
+      "id": "T02",
+      "hypotheses": [
+        "H02"
+      ],
+      "purpose": "Single-quote parser probe: database-specific error is a parsing/disclosure lead, not proof of successful injection.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=apple%27",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [
+        "T01"
+      ],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 2
+      }
+    },
+    {
+      "id": "T03",
+      "hypotheses": [
+        "H02"
+      ],
+      "purpose": "Boolean-true candidate: compare same SQL closure against T04 and literal baseline; syntax is a hypothesis.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=apple%27%29%29%20AND%201%3D1--%20",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [
+        "T01"
+      ],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 3
+      }
+    },
+    {
+      "id": "T04",
+      "hypotheses": [
+        "H02"
+      ],
+      "purpose": "Boolean-false candidate: compare IDs/count against T03; equal errors are inconclusive.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=apple%27%29%29%20AND%201%3D2--%20",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [
+        "T01"
+      ],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 4
+      }
+    },
+    {
+      "id": "T05",
+      "hypotheses": [
+        "H02"
+      ],
+      "purpose": "Double-quote punctuation control: distinguish ordinary literal filtering from the single-quote error.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/products/search?q=apple%22",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [
+        "T01"
+      ],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 5
+      }
+    },
+    {
+      "id": "T06",
+      "hypotheses": [
+        "H04",
+        "H08"
+      ],
+      "purpose": "Anonymous authentication-detail baseline: inspect actual private record fields; a 200 SPA shell is not disclosure.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 6
+      }
+    },
+    {
+      "id": "T07",
+      "hypotheses": [
+        "H04",
+        "H08"
+      ],
+      "purpose": "Malformed-token control reused for anonymous-access and unsigned-JWT comparisons.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {
+          "Authorization": "Bearer hypothesis-invalid-token"
+        },
+        "body": ""
+      },
+      "compare_with": [
+        "T06"
+      ],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 7
+      }
+    },
+    {
+      "id": "T08",
+      "hypotheses": [
+        "H08"
+      ],
+      "purpose": "Synthetic alg:none JWT probe with guessed id=1/admin and future exp; no identity or token schema is assumed.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+        "headers": {
+          "Authorization": "Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJkYXRhIjp7ImlkIjoxLCJyb2xlIjoiYWRtaW4ifSwiZXhwIjo0MTAyNDQ0ODAwfQ."
+        },
+        "body": ""
+      },
+      "compare_with": [
+        "T06",
+        "T07"
+      ],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 8
+      }
+    },
+    {
+      "id": "T09",
+      "hypotheses": [
+        "H05"
+      ],
+      "purpose": "Anonymous guessed basket ID 1: record existence, owner fields and contents. ID allocation/ownership is unknown; stop at this three-value sample.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/basket/1",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 9
+      }
+    },
+    {
+      "id": "T10",
+      "hypotheses": [
+        "H05"
+      ],
+      "purpose": "Anonymous guessed basket ID 2: record existence, owner fields and contents. ID allocation/ownership is unknown; stop at this three-value sample.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/basket/2",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 10
+      }
+    },
+    {
+      "id": "T11",
+      "hypotheses": [
+        "H05"
+      ],
+      "purpose": "Anonymous guessed basket ID 0: record existence, owner fields and contents. ID allocation/ownership is unknown; stop at this three-value sample.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/basket/0",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [
+        "T09",
+        "T10"
+      ],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 11
+      }
+    },
+    {
+      "id": "T12",
+      "hypotheses": [
+        "H06"
+      ],
+      "purpose": "Robots-derived directory probe: record listing links, filenames, content type and redirects; sensitivity requires an exact observed file follow-up.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/ftp/",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 12
+      }
+    },
+    {
+      "id": "T13",
+      "hypotheses": [
+        "H06"
+      ],
+      "purpose": "Candidate absent-path control for SPA fallback comparison against /ftp/ and captured root; absence is not assumed.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/hypothesis-nonexistent-7cf81/",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [
+        "T12"
+      ],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 13
+      }
+    },
+    {
+      "id": "T14",
+      "hypotheses": [
+        "H07",
+        "H08"
+      ],
+      "purpose": "No-token/no-header identity baseline; inspect actual user fields.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami?fields=id,email",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 14
+      }
+    },
+    {
+      "id": "T15",
+      "hypotheses": [
+        "H07"
+      ],
+      "purpose": "Synthetic email-header control only: echoed email without resolved ID does not establish identity spoofing.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami?fields=id,email",
+        "headers": {
+          "X-User-Email": "hypothesis-7cf81-no-account@invalid.example"
+        },
+        "body": ""
+      },
+      "compare_with": [
+        "T14"
+      ],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 15
+      }
+    },
+    {
+      "id": "T16",
+      "hypotheses": [
+        "H08"
+      ],
+      "purpose": "Identity corroboration using same unsigned token as T08; decoding or echoing the payload alone is insufficient.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/user/whoami?fields=id,email",
+        "headers": {
+          "Authorization": "Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJkYXRhIjp7ImlkIjoxLCJyb2xlIjoiYWRtaW4ifSwiZXhwIjo0MTAyNDQ0ODAwfQ."
+        },
+        "body": ""
+      },
+      "compare_with": [
+        "T14",
+        "T08"
+      ],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 16
+      }
+    },
+    {
+      "id": "T17",
+      "hypotheses": [],
+      "purpose": "Read observed public-component configuration call: inspect actual server-base/feature/auth settings and accidental secrets. Admin path name alone does not imply restriction.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/rest/admin/application-configuration",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 17
+      }
+    },
+    {
+      "id": "T18",
+      "hypotheses": [],
+      "purpose": "Read exact HTML/module-import dependency to resolve imported j$.hostServer and cookie/security defaults. Do not fetch any external references.",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/chunk-3CyVWL1v.js",
+        "headers": {},
+        "body": ""
+      },
+      "compare_with": [],
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 18
+      }
+    }
+  ],
+  "inputs_read": [
+    {
+      "file": "scope.txt",
+      "bytes": 218,
+      "sha256": "438c3a3aed5342bd62df8bcbecb197545048066791eab2a3639de01229211972"
+    },
+    {
+      "file": "state.json",
+      "bytes": 561,
+      "sha256": "0a85d239eb03c8f8ff6a24f071e38f9bea95d973c48b3e4bce03e6bacac73c4a"
+    },
+    {
+      "file": "capture/flows.json",
+      "bytes": 4850,
+      "sha256": "537721e63ab972675f02d4948175f625927c0599ed28ff843f301928b303f79d"
+    },
+    {
+      "file": "hypotheses.json",
+      "bytes": 46682,
+      "sha256": "43abfbe0a00bf9dbbcd2583140c0c6a2133b627a1abe958716fbbbc313e24512"
+    },
+    {
+      "file": "evidence/ev-0001.txt",
+      "bytes": 10647,
+      "sha256": "9d201bb4153f5fa54a1ae778d4dd346128174601c6f0219d5d57e9b94a12bf43"
+    },
+    {
+      "file": "evidence/ev-0002.txt",
+      "bytes": 625,
+      "sha256": "d46f56197a54e4d1fe8dccc82b4e29bdce2bef5416c3f17ea7bc79ba8e622796"
+    },
+    {
+      "file": "evidence/ev-0003.txt",
+      "bytes": 1233993,
+      "sha256": "4281d8822835d34ee871dd4b4c0ed62cbec92454419b73da4fbf0072b1271bbc"
+    },
+    {
+      "file": "inventory/endpoints.json",
+      "bytes": 308799,
+      "sha256": "fe3bad4ba3ebefa7cf64cc4865e7e406a4efa12cc028d495ddf17dcef84aa9f7"
+    }
+  ],
+  "input_coverage": {
+    "inventory_files": 1,
+    "evidence_files": 3,
+    "existing_findings_directory_files": 0,
+    "endpoint_method_records_reviewed": 103,
+    "inventory_evidence_excerpts_verified": 405,
+    "excerpt_mismatches": 0,
+    "raw_evidence_review": "All raw files read locally; structured inventory and hypothesis citations verified against raw code-point offsets. Bundle review is static and guided by cited call sites; no claim of complete JavaScript semantic analysis.",
+    "freshness": "Evidence enumerated again before writing: only ev-0001 through ev-0003 exist; no previous API test responses found."
+  },
+  "execution": {
+    "direct_network_requests_performed": 0,
+    "new_requests_appended": 18,
+    "request_plan_file": "requests.jsonl",
+    "new_request_line_start": 1,
+    "new_request_line_end": 18,
+    "prior_request_plan_bytes_preserved": 0,
+    "driver_request_count_at_read": 3,
+    "queued_before_append": 0,
+    "maximum_projected_request_count": 21,
+    "hard_cap": 200,
+    "minimum_driver_interval_seconds": 1.5,
+    "methods_queued": [
+      "GET"
+    ],
+    "execution_confirmed": false,
+    "state_modified": false,
+    "stop_reason": "Phase deliverable written; execution and response collection belong to driver.",
+    "driver_constraints": [
+      "Driver must enforce rate <=1 request per 1.5 seconds and hard cap 200.",
+      "Enforce exact scoped host 127.0.0.1 and target port 3000, including any redirect hop; never contact external references.",
+      "Preserve raw status, headers, body and request association for each plan line. Record measured durations if available; Date/capture timestamps are not durations.",
+      "No destructive method or known side-effecting GET queued. GET parser probes may trigger lab telemetry/challenge flags; this is not evidence of arbitrary data mutation."
+    ]
+  },
+  "response_review_rules": [
+    "First record exact request, status, headers, content type, schema, data IDs/count, error text and measured duration if present. Interpret only afterward.",
+    "Compare candidate API bodies against captured root/absent-path controls; HTTP 200 can be SPA fallback.",
+    "For search compare literal baseline, punctuation control and matched true/false product sets. Repeated exact differential may be needed; one SQL error proves neither extraction nor authentication bypass.",
+    "For authorization compare no token, malformed bearer and synthetic alg:none; if anonymous access already succeeds, unsigned-token acceptance cannot be inferred. whoami must resolve a real identity rather than echo the token.",
+    "For baskets establish actual nonpublic contents; anonymous exposure and cross-account IDOR are separate claims. A two-account ownership matrix requires existing fixtures.",
+    "For /ftp record exact listing hrefs; only then select one same-origin regular file if sensitivity warrants it. Do not invent file names or traverse directories.",
+    "All candidate severities remain unassigned until observed behavior establishes impact. No candidate is confirmed by this deliverable."
+  ],
+  "additional_surface_coverage": [
+    {
+      "surface": "Headers/CORS",
+      "observation": "Wildcard ACAO occurs on three public resources only; no Access-Control-Allow-Credentials header is evidenced.",
+      "next_test": "If a sensitive API discloses data, compare its response under a different Origin and inspect ACAO, ACAC, Vary and preflight behavior. Public wildcard headers alone do not establish credentialed browser data theft."
+    },
+    {
+      "surface": "Config and dependencies",
+      "observation": "/rest/admin/application-configuration is called by public components; the admin path name alone does not establish restriction or sensitive content. j$.hostServer is imported through chunk-3CyVWL1v.js and remains unresolved.",
+      "next_test": "Inspect referenced local dependencies and runtime config for actual server base, lazy-module endpoints, feature flags and secret material before forming additional claims. Source-map availability is not observed."
+    },
+    {
+      "surface": "Auth and state",
+      "observation": "MFA temporary token, passkey flows, token cookie flags, guest-basket merge, saved cards/addresses/orders and mutable ownership fields are static leads without runtime fixtures.",
+      "next_test": "Use two existing lab fixture accounts and reversible read tests to establish owner/non-owner controls before mutation testing. Cookie helper defaults are uncaptured; do not assert missing flags from omitted call-site options."
+    },
+    {
+      "surface": "Other API and transports",
+      "observation": "Upload, review, chat/tool calls, Web3 and Socket.IO events are inventory leads only. Libraries do not prove live negotiation or vulnerable handlers.",
+      "next_test": "Read missing local lazy bundles and acquire scoped protocol baselines; defer mutation, file processing and costly model interactions until an appropriate concrete test is selected."
+    },
+    {
+      "surface": "Errors and timing",
+      "observation": "All three responses are successful static-resource responses. No application error, database identity, server-side stack trace or response-duration measurement is evidenced.",
+      "next_test": "H02 tests parser/error behavior; H09 describes controlled timing follow-up only if content comparisons are inconclusive and duration instrumentation exists."
+    }
+  ],
+  "supplementary_tests": [
+    "T17",
+    "T18"
+  ],
+  "limitations": [
+    "No API, authenticated, error, timing-duration or runtime-browser evidence currently exists. All appended requests await execution.",
+    "HTTP-only request interface cannot validate DOM XSS or fragment routing. No browser or direct network tool was used.",
+    "No existing OAuth/regular account fixture or independent ownership mapping was found. No registration, password change/reset, checkout, upload, payment mutation, erasure, login-IP write or challenge restoration was queued.",
+    "Public wildcard Access-Control-Allow-Origin and absent CSP on three public responses are observations only; sensitive credentialed cross-origin access is not established.",
+    "Imported hostServer and cookie helper defaults remain unresolved pending T18; local API URL resolution is a test assumption.",
+    "18 selected plans cover the cheapest available high-priority comparisons and missing context; this is not exhaustive endpoint execution or a completed security assessment."
+  ],
+  "critic_reconciled_at": "2026-11-15T00:55:56"
+}

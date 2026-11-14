@@ -1,0 +1,52 @@
+[
+  {
+    "id": "F-H01",
+    "verdict": "OVERSTATED",
+    "reason": "evidence/ev-0003.txt shows the client deriving a password by base64-encoding the reversed OAuth email and sending oauth:true, but no captured local login or usable session for an existing OAuth account establishes server acceptance without provider proof. The wrong-password negative control is only a request template; no executed control response exists."
+  },
+  {
+    "id": "F-H02",
+    "verdict": "OVERSTATED",
+    "reason": "evidence/ev-0004.txt returns three products for apple; ev-0005.txt returns HTTP 500 with SQLITE_ERROR for a single quote; the double-quote control in ev-0008.txt returns HTTP 200 with an empty data array. However, the matched true and false predicates in ev-0006.txt and ev-0007.txt both return identical empty data arrays. This supports a database parsing/error-disclosure lead, but does not establish successful query manipulation, unsafe parameterization as a server implementation fact, or data extraction."
+  },
+  {
+    "id": "F-H03",
+    "verdict": "OVERSTATED",
+    "reason": "evidence/ev-0003.txt supports query-parameter flow through bypassSecurityTrustHtml into innerHTML. No raw browser execution, DOM marker, or script-execution result is captured. The clean-page/plain-text negative control is only a procedure and has no captured result. Static client code alone does not validate the claimed executable DOM XSS."
+  },
+  {
+    "id": "F-H04",
+    "verdict": "REFUTED",
+    "reason": "The exact anonymous authentication-details request in evidence/ev-0009.txt returns HTTP 401, No Authorization header was found, without user records. The malformed-bearer negative control in ev-0010.txt also returns HTTP 401. Records in ev-0011.txt require the supplied unsigned JWT and support F-H08, not this claim of anonymous record exposure."
+  },
+  {
+    "id": "F-H05",
+    "verdict": "REFUTED",
+    "reason": "For the captured anonymous requests, evidence/ev-0012.txt and ev-0013.txt (basket IDs 1 and 2) and negative-control ev-0014.txt (ID 0) all return HTTP 401, No Authorization header was found, with no basket data. These results contradict the claimed absence of server-side authentication for the tested requests. Authenticated cross-account ownership enforcement was not tested and is not established secure by this verdict."
+  },
+  {
+    "id": "F-H06",
+    "verdict": "OVERSTATED",
+    "reason": "evidence/ev-0002.txt discloses /ftp in robots.txt. The anonymous ev-0015.txt capture contains an actual /ftp/ directory listing and filenames; ev-0016.txt provides an absent-path control whose body matches the root SPA shell, unlike the listing. However, ev-0015.txt reports curl error 18 with 59 bytes missing, and no listed file was fetched in the available captures. Listing exposure is supported; downloadable sensitive/internal contents and their unintended nature are unverified."
+  },
+  {
+    "id": "F-H07",
+    "verdict": "OVERSTATED",
+    "reason": "Both the no-header baseline in evidence/ev-0017.txt and the synthetic X-User-Email request in ev-0018.txt return HTTP 200 with exactly {\"user\":{}}. No identity is resolved or echoed. The raw client interceptor in ev-0003.txt proves header transmission only. No header-only request for an independently established existing account is captured, so backend identity trust remains unproven rather than generally refuted."
+  },
+  {
+    "id": "F-H08",
+    "verdict": "SOUND",
+    "reason": "The exact outgoing request in evidence/ev-0011.txt supplies a JWT whose header decodes to alg:none and whose signature segment is empty. The protected authentication-details endpoint returns HTTP 200 and valid JSON containing 24 user records with IDs, emails and roles, including admin and accounting. The same endpoint denies both the no-token baseline (ev-0009.txt) and malformed-token negative control (ev-0010.txt) with HTTP 401. This establishes unsigned-token acceptance for protected record access. The empty whoami response in ev-0019.txt does not establish a resolved session identity; passwords in the disclosed records are masked, so neither usable password disclosure nor universal endpoint compromise is inferred."
+  },
+  {
+    "id": "F-H09",
+    "verdict": "OVERSTATED",
+    "reason": "evidence/ev-0003.txt establishes a client call to the security-question endpoint, but no raw security-question response, existing-account comparison, or repeated timing measurement exists. The proposed absent-email negative control has no executed response and its absence is not independently established. Account enumeration is therefore unvalidated."
+  },
+  {
+    "id": "F-H10",
+    "verdict": "OVERSTATED",
+    "reason": "evidence/ev-0003.txt contains client links to /redirect with fixed destinations, but no raw request/response for /redirect, attacker-selected destination acceptance, or Location header is captured. The missing-to negative control is only a plan with no response. Arbitrary-destination or URL-authority bypass behavior is not established."
+  }
+]

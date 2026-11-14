@@ -1,0 +1,23 @@
+# 2026-11-15T00:53:08 GET http://127.0.0.1:3000/rest/products/search?q=apple%22
+# scope_basis: state.json scope_hosts
+# ---- outgoing request (exact, driver-issued) ----
+GET http://127.0.0.1:3000/rest/products/search?q=apple%22 HTTP/1.1
+# ---- raw response ----
+
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Feature-Policy: payment 'self'
+X-Recruiting: /#/jobs
+Content-Type: application/json; charset=utf-8
+Content-Length: 30
+ETag: W/"1e-JkPcI+pGj7BBTxOuZTVVIm91zaY"
+Vary: Accept-Encoding
+Date: Sat, 14 Nov 2026 19:23:08 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"success","data":[]}
+# stderr:
+

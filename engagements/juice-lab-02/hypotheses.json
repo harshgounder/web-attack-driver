@@ -1,0 +1,902 @@
+{
+  "schema_version": 1,
+  "phase": "hypothesis",
+  "status": "complete",
+  "target": "http://127.0.0.1:3000",
+  "inputs_read": [
+    {
+      "file": "scope.txt",
+      "bytes": 218,
+      "sha256": "438c3a3aed5342bd62df8bcbecb197545048066791eab2a3639de01229211972"
+    },
+    {
+      "file": "state.json",
+      "bytes": 458,
+      "sha256": "e78813c309d0f7bd7e37261ae528174e6f766cea462622e460f20d1f4315648a"
+    },
+    {
+      "file": "capture/flows.json",
+      "bytes": 4850,
+      "sha256": "537721e63ab972675f02d4948175f625927c0599ed28ff843f301928b303f79d"
+    },
+    {
+      "file": "inventory/endpoints.json",
+      "bytes": 308799,
+      "sha256": "fe3bad4ba3ebefa7cf64cc4865e7e406a4efa12cc028d495ddf17dcef84aa9f7"
+    },
+    {
+      "file": "evidence/ev-0001.txt",
+      "bytes": 10647,
+      "sha256": "9d201bb4153f5fa54a1ae778d4dd346128174601c6f0219d5d57e9b94a12bf43"
+    },
+    {
+      "file": "evidence/ev-0002.txt",
+      "bytes": 625,
+      "sha256": "d46f56197a54e4d1fe8dccc82b4e29bdce2bef5416c3f17ea7bc79ba8e622796"
+    },
+    {
+      "file": "evidence/ev-0003.txt",
+      "bytes": 1233993,
+      "sha256": "4281d8822835d34ee871dd4b4c0ed62cbec92454419b73da4fbf0072b1271bbc"
+    }
+  ],
+  "scope": {
+    "allowed_hosts": [
+      "127.0.0.1"
+    ],
+    "allowed_target_port": 3000,
+    "minimum_request_interval_seconds": 1.5,
+    "driver_request_count_at_read": 3,
+    "hard_request_cap": 200,
+    "requests_remaining_at_read": 197,
+    "destructive_methods_authorized": false
+  },
+  "execution": {
+    "network_requests_performed": 0,
+    "requests_appended": 0,
+    "reason": "This phase writes ranked test plans only. Nothing is queued implicitly; when a later probe is selected, append only fully resolved method/url/headers/body objects to requests.jsonl. Conditional templates are not executable request lines.",
+    "state_modified": false
+  },
+  "observations_before_interpretation": [
+    {
+      "source": "evidence/ev-0001.txt",
+      "facts": [
+        "Root GET returned HTTP 200 text/html and references main.js, polyfills.js, scripts.js and four preload modules.",
+        "Access-Control-Allow-Origin is *, X-Content-Type-Options is nosniff, X-Frame-Options is SAMEORIGIN, Feature-Policy is payment self. No Content-Security-Policy or Set-Cookie header appears in this response."
+      ]
+    },
+    {
+      "source": "evidence/ev-0002.txt",
+      "facts": [
+        "robots.txt GET returned HTTP 200 text/plain with Disallow: /ftp. This does not establish directory access."
+      ]
+    },
+    {
+      "source": "evidence/ev-0003.txt",
+      "facts": [
+        "main.js GET returned HTTP 200 application/javascript. Static client intent is available; server implementation is not.",
+        "Conditional interceptor reads token and email independently from localStorage and attaches Authorization and X-User-Email without a visible URL filter.",
+        "Client login guards check token existence or decoded role; password login writes a token to localStorage and a cookie and basket ID to sessionStorage.",
+        "OAuth callback computes base64 of reversed email for a local password and supplies oauth:true to local login.",
+        "Search filter reads route queryParams.q, bypasses HTML trust sanitization and binds searchValue to innerHTML."
+      ]
+    },
+    {
+      "source": "inventory/endpoints.json",
+      "facts": [
+        "103 endpoint/method records, 29 asset references and 47 client-route entries are inventory counts, not verified reachable server surfaces.",
+        "All 405 cited raw-evidence excerpts were checked against their code-point offsets and matched."
+      ]
+    },
+    {
+      "source": "capture/flows.json and state.json",
+      "facts": [
+        "Capture queued/unconfirmed statuses predate the three raw responses and are superseded by those responses. Current driver state records hypothesis phase and request_count 3.",
+        "No API/authenticated/error response, runtime DOM, provider response, known account fixture or measured response duration is captured."
+      ]
+    }
+  ],
+  "ranking_method": "Qualitative ordering by evidence specificity, potential security impact, prerequisites and cost. Rank is test priority, not a numerical likelihood or a confirmed severity. Existing equivalent control responses should be reused; controls need not fail for a vulnerability to exist.",
+  "shared_test_rules": [
+    "All URLs are candidate local resolutions of client references because imported j$.hostServer is not captured. Confirm API JSON and distinguish it from root SPA fallback.",
+    "Perform requests only through append-only requests.jsonl and driver evidence, respecting total budget and minimum interval. Do not directly use network tools.",
+    "No destructive actions, account creation, password change/reset, checkout, upload, erasure, wallet/payment mutation, challenge progress restoration, or side-effecting GETs such as saveLoginIp/change-password are selected. HTTP method alone does not prove read-only semantics.",
+    "No external OAuth, notification, font, blockchain or repository endpoint may be fetched. Preserve host restrictions across redirects.",
+    "Each request record must contain only fully resolved method, url, headers and body. Generate a JSON-serialized string for a POST body; body_fields and placeholders here are explanatory templates.",
+    "Record exact request, status, headers, body schema, relevant data and any driver duration before interpretation. Never infer timing from Date headers or spaced capture timestamps.",
+    "A negative control is a comparison, not an assertion of known absent account/ID. Missing fixtures, all absent objects, incorrect payload syntax and SPA fallback produce inconclusive results where noted."
+  ],
+  "hypotheses": [
+    {
+      "id": "H01",
+      "rank": 1,
+      "claim": "An existing OAuth account can be authenticated locally using only its email and the predictable client-derived password, without proving possession of a provider access token.",
+      "status": "untested",
+      "evidence_basis": [
+        {
+          "inventory_id": "ep-021",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 321323,
+              "character_end_exclusive": 321375,
+              "line": 2781,
+              "excerpt": "this.http.post(this.hostServer+`/rest/user/login`,e)"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320938,
+              "character_end_exclusive": 320971,
+              "line": 2781,
+              "excerpt": "host=this.hostServer+`/api/Users`"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 938503,
+              "character_end_exclusive": 938963,
+              "line": 6496,
+              "excerpt": "let t={email:this.loginModel().email,password:this.loginModel().password};this.loginModel().rememberMe?localStorage.setItem(`email`,t.email):localStorage.removeItem(`email`);try{let i=yield AE(this.userService.login(t)),n=this.route.snapshot.queryParamMap.get(`redirectUrl`)??`/search`;yield this.handleAuthentication(i,n)}catch(i){let n=i?.error;if(n?.status&&n?.data&&n.status===`totp_token_required`){localStorage.setItem(`totp_tmp_token`,n.data.tmpToken),y"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 839636,
+              "character_end_exclusive": 839836,
+              "line": 6447,
+              "excerpt": "login(t){this.userService.login({email:t.email,password:btoa(t.email.split(``).reverse().join(``)),oauth:!0}).subscribe({next:i=>{let n=/* @__PURE__ */ new Date;n.setHours(n.getHours()+8),this.cookieS"
+            }
+          ]
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "character_start": 839163,
+          "character_end_exclusive": 839900,
+          "line": 6447,
+          "excerpt": "1(Io);router=p$1(pe$1);route=p$1(Ee$1);ngZone=p$1(O$1);ngOnInit(){this.userService.oauthLogin(this.parseRedirectUrlParams().access_token).subscribe({next:t=>{let i=btoa(t.email.split(``).reverse().join(``));this.userService.save({email:t.email,password:i,passwordRepeat:i}).subscribe({next:()=>{this.login(t)},error:()=>{this.login(t)}})},error:t=>{this.invalidateSession(t),this.ngZone.run(()=>L$2(this,null,function*(){return yield this.router.navigate([`/login`])}))}})}login(t){this.userService.login({email:t.email,password:btoa(t.email.split(``).reverse().join(``)),oauth:!0}).subscribe({next:i=>{let n=/* @__PURE__ */ new Date;n.setHours(n.getHours()+8),this.cookieService.put(`token`,i.token,{expires:n}),localStorage.setItem(`to"
+        }
+      ],
+      "cheapest_test": {
+        "prerequisites": [
+          "Obtain an existing OAuth lab account email from returned in-scope evidence or operator-provided fixture. No such email or OAuth account is currently evidenced. Do not register an account or call the external provider."
+        ],
+        "readiness": "conditional_on_existing_oauth_fixture",
+        "request_templates": [
+          {
+            "method": "POST",
+            "url": "http://127.0.0.1:3000/rest/user/login",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body_fields": {
+              "email": "<observed_oauth_email>",
+              "password": "<base64 of reversed ASCII email, matching browser btoa>",
+              "oauth": true
+            }
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/whoami",
+            "headers": {
+              "Authorization": "Bearer <returned_token>"
+            },
+            "body": ""
+          }
+        ],
+        "procedure": [
+          "Make one local login attempt with the derived password and oauth:true, without any provider token. If authentication is returned, validate identity with whoami.",
+          "Use ASCII email fixture or reproduce JavaScript btoa byte semantics exactly."
+        ],
+        "minimum_requests": 3
+      },
+      "oracle": "Confirmed only if the local endpoint issues a usable session for the observed existing OAuth account and whoami resolves that identity without provider proof. A token-shaped body alone is insufficient. Rejection is negative for this fixture; absence of a fixture is inconclusive.",
+      "negative_control": {
+        "request_template": {
+          "method": "POST",
+          "url": "http://127.0.0.1:3000/rest/user/login",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body_fields": {
+            "email": "<same observed email>",
+            "password": "hypothesis-control-wrong-password-7cf81",
+            "oauth": true
+          }
+        },
+        "expected": "Wrong-password attempt fails and provides no usable session; if it succeeds too, investigate broader oauth flag bypass rather than attribute success only to password derivation."
+      },
+      "rationale": "High impact and directly observed credential derivation; account existence and backend behavior remain unknown.",
+      "estimated_impact": "Account takeover if confirmed"
+    },
+    {
+      "id": "H02",
+      "rank": 2,
+      "claim": "The product-search q parameter reaches an SQL query without safe parameterization, permitting query manipulation.",
+      "status": "untested",
+      "evidence_basis": [
+        {
+          "inventory_id": "ep-049",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 841298,
+              "character_end_exclusive": 841361,
+              "line": 6451,
+              "excerpt": "this.http.get(`${this.hostServer}/rest/products/search?q=${t}`)"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 841244,
+              "character_end_exclusive": 841280,
+              "line": 6451,
+              "excerpt": "host=this.hostServer+`/api/Products`"
+            }
+          ]
+        }
+      ],
+      "cheapest_test": {
+        "readiness": "ready_for_request_driver",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/products/search?q=apple",
+            "headers": {},
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/products/search?q=apple%27",
+            "headers": {},
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/products/search?q=apple%27%29%29%20AND%201%3D1--%20",
+            "headers": {},
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/products/search?q=apple%27%29%29%20AND%201%3D2--%20",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "procedure": [
+          "Compare JSON schema, product IDs and counts, status, and error text. Parenthesis closure is a test candidate, not observed backend syntax.",
+          "If both predicates fail equally, do not claim injection or brute-force payload variants during this phase."
+        ],
+        "minimum_requests": 5
+      },
+      "oracle": "Matched true/false SQL predicates produce reproducible semantic differences compatible with query evaluation. A quote-triggered database error supports unsafe parsing/error disclosure but does not alone prove data extraction or successful injection. Equal responses may mean safe handling or wrong syntax.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/products/search?q=apple%22",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "expected": "A non-SQL-closing punctuation control behaves as literal search input; use the plain apple baseline to account for normal search filtering."
+      },
+      "rationale": "Cheap unauthenticated differential test of an observed API parameter; no backend query implementation captured.",
+      "estimated_impact": "Query manipulation and possible data disclosure"
+    },
+    {
+      "id": "H03",
+      "rank": 3,
+      "claim": "An attacker-controlled search-page q value can execute script through the observed bypassSecurityTrustHtml to innerHTML dataflow.",
+      "status": "untested",
+      "evidence_basis": [
+        {
+          "file": "evidence/ev-0003.txt",
+          "character_start": 920310,
+          "character_end_exclusive": 920548,
+          "line": 6491,
+          "excerpt": "id;function M1(e,a){if(e&1&&(Va$1(0,`div`)(1,`span`),_T(2),BT(3,`translate`),lf(),iy(4,`span`,7),lf()),e&2){let t=KS();wi$1(2),mf(``,HT(3,2,`TITLE_SEARCH_RESULTS`),` - `),wi$1(2),oy(`innerHTML`,t.searchValue,Yw)}}function T1(e,a){e&1&&(Va"
+        },
+        {
+          "file": "evidence/ev-0003.txt",
+          "character_start": 923009,
+          "character_end_exclusive": 923301,
+          "line": 6491,
+          "excerpt": "bserver.disconnect()}filterTable(){let t=this.route.snapshot.queryParams.q;t?(t=t.trim(),this.ngZone.runOutsideAngular(()=>{this.io.socket().emit(`verifyLocalXssChallenge`,t)}),this.dataSource.filter=t.toLowerCase(),this.searchValue=this.sanitizer.bypassSecurityTrustHtml(t),this.gridDataSour"
+        }
+      ],
+      "cheapest_test": {
+        "readiness": "blocked_on_browser_capable_validation; HTTP evidence alone cannot execute this test",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/",
+            "headers": {},
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/main.js",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "procedure": [
+          "Reuse already captured root and main bundle first; the listed GET requests are only necessary if freshness is required.",
+          "For a later authorized browser-capable stage, load http://127.0.0.1:3000/#/search?q=%3Csvg%20onload%3D%22document.documentElement.dataset.hypothesis%3D%27H03%27%22%3E%3C%2Fsvg%3E with all off-scope requests blocked and no credentials present.",
+          "Check DOM dataset.hypothesis for H03 after the route renders; do not use network callbacks or alert dialogs.",
+          "Sending a URL fragment in requests.jsonl will not send q to the server and cannot establish execution. Do not count returned HTML or raw payload reflection as confirmation."
+        ],
+        "minimum_new_http_requests_with_existing_capture": 0
+      },
+      "oracle": "Runtime marker document.documentElement.dataset.hypothesis becomes H03 because the injected handler executes. DOM element insertion alone establishes HTML injection only. A blocked handler may indicate CSP or browser behavior; record actual policy and console evidence.",
+      "negative_control": {
+        "browser_navigation": "http://127.0.0.1:3000/#/search?q=H03-plain-text-control",
+        "procedure": "Use a clean page for each run; verify no H03 dataset marker exists before and after the plain-text control.",
+        "expected": "Text renders without executing or creating the marker."
+      },
+      "rationale": "Direct source-to-sink evidence plus localStorage token storage makes this high impact, but the current HTTP-only driver cannot establish browser execution.",
+      "estimated_impact": "DOM XSS and potential exposure of browser-readable credentials"
+    },
+    {
+      "id": "H04",
+      "rank": 4,
+      "claim": "The server exposes authentication-detail records to anonymous clients despite client-side administrative route guards.",
+      "status": "untested",
+      "evidence_basis": [
+        {
+          "inventory_id": "ep-018",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320987,
+              "character_end_exclusive": 321065,
+              "line": 2781,
+              "excerpt": "this.http.get(this.hostServer+`/rest/user/authentication-details/`,{params:e})"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320938,
+              "character_end_exclusive": 320971,
+              "line": 2781,
+              "excerpt": "host=this.hostServer+`/api/Users`"
+            }
+          ]
+        },
+        {
+          "source": "inventory/endpoints.json authentication_observations[1]",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 533422,
+              "character_end_exclusive": 534602,
+              "line": 3532,
+              "excerpt": "var qe=(()=>{class e{router=p$1(pe$1);ngZone=p$1(O$1);canActivate(){return localStorage.getItem(`token`)?!0:(this.forbidRoute(`UNAUTHORIZED_ACCESS_ERROR`),!1)}forbidRoute(t=`UNAUTHORIZED_PAGE_ACCESS_ERROR`){this.ngZone.run(()=>L$2(this,null,function*(){return yield this.router.navigate([`403`],{skipLocationChange:!0,queryParams:{error:t}})}))}tokenDecode(){let t=null,i=localStorage.getItem(`token`);if(i)try{t=d$1(i)}catch(n){console.log(n)}return t}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var Ms=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.admin?!0:(this.loginGuard.forbidRoute(),!1)}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var Ts=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.accounting?!0:(this.loginGuard.forbidRoute(),!1)}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var ao=(()=>{class e{loginGuard=p$1(qe);isDeluxe(){let t=this.loginGuard.tokenDecode();return "
+            }
+          ]
+        }
+      ],
+      "cheapest_test": {
+        "readiness": "ready_for_request_driver",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "procedure": [
+          "Inspect returned record fields and classify any email, role, password-related material, MFA state, and last-login data separately. Do not assume all fields exist."
+        ],
+        "minimum_requests": 2
+      },
+      "oracle": "Anonymous response contains actual user authentication records beyond intentionally public profile data. A 200 SPA document, empty result, admin route rendering, or public configuration alone is insufficient. 401/403 is negative for anonymous access.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+            "headers": {
+              "Authorization": "Bearer hypothesis-invalid-token"
+            },
+            "body": ""
+          }
+        ],
+        "expected": "Invalid token is rejected or reveals no authentication records. If both requests disclose records, record auth-insensitive disclosure rather than require a differential."
+      },
+      "rationale": "Sensitive-purpose endpoint observed in bundle; server authorization is wholly unobserved.",
+      "estimated_impact": "Sensitive user/authentication metadata disclosure"
+    },
+    {
+      "id": "H05",
+      "rank": 5,
+      "claim": "Basket identifiers select private basket data without a server-side authentication or ownership check.",
+      "status": "untested",
+      "evidence_basis": [
+        {
+          "inventory_id": "ep-041",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 529967,
+              "character_end_exclusive": 530019,
+              "line": 3532,
+              "excerpt": "this.http.get(`${this.hostServer}/rest/basket/${t}`)"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 529883,
+              "character_end_exclusive": 529922,
+              "line": 3532,
+              "excerpt": "host=this.hostServer+`/api/BasketItems`"
+            }
+          ]
+        },
+        {
+          "source": "inventory/endpoints.json authentication_observations[2]",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 939799,
+              "character_end_exclusive": 940359,
+              "line": 6496,
+              "excerpt": "handleAuthentication(t,i){return L$2(this,null,function*(){localStorage.setItem(`token`,t.token);let n=/* @__PURE__ */ new Date;n.setHours(n.getHours()+8),this.cookieService.put(`token`,t.token,{expires:n}),sessionStorage.setItem(`bid`,t.bid),yield AE(this.basketService.mergeGuestBasketIntoUserBasket(t.bid).pipe(tl$1(l=>(console.log(l),yt(void 0))))),yield this.completeLogin(i)})}completeLogin(t){return this.basketService.updateNumberOfCartItems(),this.userService.isLoggedIn.next(!0),this.router.navigateByUrl(t)}googleLogin(){this.windowRefService.native"
+            }
+          ]
+        }
+      ],
+      "cheapest_test": {
+        "readiness": "ready_for_anonymous_check; cross-account check conditional on two existing authorized fixtures",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/basket/1",
+            "headers": {},
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/basket/2",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "procedure": [
+          "IDs 1 and 2 are explicit guessed test values, not observed existing baskets. Stop this small sample rather than enumerate further.",
+          "If anonymous requests are denied, use two existing lab account fixtures when available: validate account A own basket, request B known basket using A credentials, compare B own response. No login credentials or ownership mapping are currently captured."
+        ],
+        "minimum_requests": 3
+      },
+      "oracle": "Anonymous response reveals a nonpublic existing basket or account A can read basket B with identity/ownership established independently. Distinct IDs returning data without ownership evidence are an exposure lead, not proof of cross-account IDOR. All guessed IDs absent is inconclusive.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/basket/0",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "expected": "Invalid/unallocated control returns no actual basket. Allocation of 0 is not known; verify from response rather than assume. A uniform shell/error for all IDs is not confirmation."
+      },
+      "rationale": "Client stores bid in mutable sessionStorage and passes it into a URL; only the backend can enforce ownership.",
+      "estimated_impact": "Disclosure of another user basket and associated metadata"
+    },
+    {
+      "id": "H06",
+      "rank": 6,
+      "claim": "The robots-disclosed /ftp path serves a browsable listing containing internal or unintended downloadable material without authentication.",
+      "status": "untested",
+      "evidence_basis": [
+        {
+          "inventory_id": "ep-extra-097",
+          "evidence": [
+            {
+              "file": "evidence/ev-0002.txt",
+              "character_start": 599,
+              "character_end_exclusive": 613,
+              "line": 22,
+              "excerpt": "Disallow: /ftp"
+            }
+          ]
+        },
+        {
+          "file": "evidence/ev-0002.txt",
+          "observation": "HTTP 200 text/plain response with User-agent: * and Disallow: /ftp."
+        }
+      ],
+      "cheapest_test": {
+        "readiness": "ready_for_request_driver",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/ftp/",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "procedure": [
+          "Record status, content type, title, filenames, link targets, and redirects. Listing alone does not establish sensitivity.",
+          "Only if a listed local same-origin regular file appears sensitive, plan one subsequent GET for that exact observed href; do not invent filenames, traverse directories or follow external links."
+        ],
+        "minimum_requests": 2,
+        "conditional_followup_requests": 1
+      },
+      "oracle": "Anonymous response exposes a real directory listing and at least one observed file contains unintended internal information. If only a listing is seen, report listing exposure and leave sensitive-content claim unconfirmed. Authentication denial or SPA shell is negative for this exact request.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/hypothesis-nonexistent-7cf81/",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "expected": "Absent path differs from a real directory listing; compare root shell fingerprints so SPA fallback cannot masquerade as listing."
+      },
+      "rationale": "Only explicitly disclosed unvisited directory in robots evidence; low-cost discovery-to-content test.",
+      "estimated_impact": "Internal file or document disclosure"
+    },
+    {
+      "id": "H07",
+      "rank": 7,
+      "claim": "The backend treats the caller-controlled X-User-Email header as sufficient identity for whoami without a valid bearer token.",
+      "status": "untested",
+      "evidence_basis": [
+        {
+          "inventory_id": "ep-024",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 321858,
+              "character_end_exclusive": 321910,
+              "line": 2781,
+              "excerpt": "this.http.get(this.hostServer+`/rest/user/whoami`+t)"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320938,
+              "character_end_exclusive": 320971,
+              "line": 2781,
+              "excerpt": "host=this.hostServer+`/api/Users`"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 321793,
+              "character_end_exclusive": 322023,
+              "line": 2781,
+              "excerpt": "whoAmI(e){let t=e&&e.length>0?`?fields=${e.join(`,`)}`:``;return this.http.get(this.hostServer+`/rest/user/whoami`+t).pipe(X$1(o=>o.user),tl$1(o=>{throw o}))}oauthLogin(e){return this.http.get(`https://www.googleapis.com/oauth2/v1"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 968728,
+              "character_end_exclusive": 968928,
+              "line": 6516,
+              "excerpt": "initComplaint(){this.userService.whoAmI([`id`,`email`]).subscribe({next:t=>{this.complaint={},this.complaint.UserId=t.id,this.userEmail=t.email,this.customerControl.setValue(this.userEmail)},error:t=>"
+            }
+          ]
+        },
+        {
+          "source": "inventory/endpoints.json authentication_observations[0]",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1231731,
+              "character_end_exclusive": 1232261,
+              "line": 6674,
+              "excerpt": "var lb=(()=>{class e{intercept(t,i){return localStorage.getItem(`token`)&&(t=t.clone({setHeaders:{Authorization:`Bearer ${localStorage.getItem(`token`)}`}})),localStorage.getItem(`email`)&&(t=t.clone({setHeaders:{\"X-User-Email\":String(localStorage.getItem(`email`))}})),i.handle(t)}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();j$.production;MM(pu,{providers:[R$(),Op(LM,sb,K3.forRoot(),et.forRoot(),dp,Gs,Jh,Lf,cp,Gt,Us,nW,mu,XD,Hn,Ou,bW,il,Oe$1,mh,Es,Du,Au,Vs,_s,Xh,ou,Ot,k3,x"
+            }
+          ]
+        }
+      ],
+      "cheapest_test": {
+        "readiness": "conditional_on_observed_existing_email",
+        "request_templates": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/whoami?fields=id,email",
+            "headers": {
+              "X-User-Email": "<observed existing lab email>"
+            },
+            "body": ""
+          }
+        ],
+        "procedure": [
+          "Use only an email obtained from scope-local returned evidence or a provided fixture. No existing email is currently evidenced.",
+          "Compare no-header baseline and nonexistent-header control. If a fixture session exists, separately test conflicting header with that valid token and record which identity wins."
+        ],
+        "minimum_requests": 3
+      },
+      "oracle": "Header-only request resolves to an actual existing user identity/private record while controls do not. Merely echoing the supplied email without a server-resolved user ID is insufficient. Conflicting-token test requires independently established identities.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/whoami?fields=id,email",
+            "headers": {},
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/whoami?fields=id,email",
+            "headers": {
+              "X-User-Email": "hypothesis-7cf81-no-account@invalid.example"
+            },
+            "body": ""
+          }
+        ],
+        "expected": "Neither control resolves an existing account; header control is a synthetic candidate, not known absent until verified."
+      },
+      "rationale": "Interceptor sends identity and token as independent mutable values; no server trust behavior captured.",
+      "estimated_impact": "Identity spoofing and potential access-control bypass"
+    },
+    {
+      "id": "H08",
+      "rank": 8,
+      "claim": "Protected API authorization accepts an unsigned attacker-generated JWT rather than verifying its signature.",
+      "status": "untested",
+      "evidence_basis": [
+        {
+          "inventory_id": "ep-018",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320987,
+              "character_end_exclusive": 321065,
+              "line": 2781,
+              "excerpt": "this.http.get(this.hostServer+`/rest/user/authentication-details/`,{params:e})"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 320938,
+              "character_end_exclusive": 320971,
+              "line": 2781,
+              "excerpt": "host=this.hostServer+`/api/Users`"
+            }
+          ]
+        },
+        {
+          "source": "inventory/endpoints.json authentication_observations[1]",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 533422,
+              "character_end_exclusive": 534602,
+              "line": 3532,
+              "excerpt": "var qe=(()=>{class e{router=p$1(pe$1);ngZone=p$1(O$1);canActivate(){return localStorage.getItem(`token`)?!0:(this.forbidRoute(`UNAUTHORIZED_ACCESS_ERROR`),!1)}forbidRoute(t=`UNAUTHORIZED_PAGE_ACCESS_ERROR`){this.ngZone.run(()=>L$2(this,null,function*(){return yield this.router.navigate([`403`],{skipLocationChange:!0,queryParams:{error:t}})}))}tokenDecode(){let t=null,i=localStorage.getItem(`token`);if(i)try{t=d$1(i)}catch(n){console.log(n)}return t}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var Ms=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.admin?!0:(this.loginGuard.forbidRoute(),!1)}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var Ts=(()=>{class e{loginGuard=p$1(qe);canActivate(){let t=this.loginGuard.tokenDecode();return t?.data&&t.data.role===$n.accounting?!0:(this.loginGuard.forbidRoute(),!1)}static ɵfac=function(i){return new(i||e)};static ɵprov=C$1({token:e,factory:e.ɵfac})}return e})();var ao=(()=>{class e{loginGuard=p$1(qe);isDeluxe(){let t=this.loginGuard.tokenDecode();return "
+            }
+          ]
+        }
+      ],
+      "cheapest_test": {
+        "readiness": "ready_for_request_driver",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+            "headers": {
+              "Authorization": "Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJkYXRhIjp7ImlkIjoxLCJyb2xlIjoiYWRtaW4ifSwiZXhwIjo0MTAyNDQ0ODAwfQ."
+            },
+            "body": ""
+          }
+        ],
+        "procedure": [
+          "Token is synthetic: alg none, guessed data.id=1, guessed admin role, future exp. Neither account ID nor backend token schema is verified.",
+          "Compare the same endpoint without a token and with malformed bearer control; if anonymous access already succeeds, this test cannot attribute access to token acceptance.",
+          "If possible validate returned identity using whoami with the same token before claiming identity forgery."
+        ],
+        "minimum_requests": 3
+      },
+      "oracle": "Unsigned token changes a denied API request into genuine privileged record access, with server identity/role independently established where possible. Rendering an admin client route or decoding token text is not proof. Rejection excludes only this alg-none shape, not all JWT attacks.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+            "headers": {},
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/authentication-details/",
+            "headers": {
+              "Authorization": "Bearer hypothesis-invalid-token"
+            },
+            "body": ""
+          }
+        ],
+        "expected": "Both controls deny protected records. Reuse H04 responses when equivalent to avoid duplicate probes."
+      },
+      "rationale": "High impact but weaker evidence: client decoding and guards do not imply insecure server verification.",
+      "estimated_impact": "Forged authentication or administrative access"
+    },
+    {
+      "id": "H09",
+      "rank": 9,
+      "claim": "The password-recovery security-question endpoint reveals whether a supplied email is registered through distinguishable responses.",
+      "status": "untested",
+      "evidence_basis": [
+        {
+          "inventory_id": "ep-059",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 872692,
+              "character_end_exclusive": 872762,
+              "line": 6467,
+              "excerpt": "this.http.get(this.hostServer+`/rest/user/security-question?email=`+t)"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 872534,
+              "character_end_exclusive": 872579,
+              "line": 6467,
+              "excerpt": "host=this.hostServer+`/api/SecurityQuestions`"
+            }
+          ]
+        }
+      ],
+      "cheapest_test": {
+        "readiness": "conditional_on_known_existing_fixture_email",
+        "request_templates": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/security-question?email=<percent-encoded observed existing lab email>",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "procedure": [
+          "Compare status, JSON keys, question presence, response length and exact error text against absent candidate. One pair is the cheapest content differential.",
+          "If content is uniform and a timing hypothesis remains, request a separate small interleaved repeat set only after driver duration measurements exist; current timestamps are not request durations. Do not use delays or password resets."
+        ],
+        "minimum_requests": 2
+      },
+      "oracle": "Known existing account consistently returns a question or distinguishable existence signal while independently absent control does not. This demonstrates an enumeration channel; question text alone does not establish password recovery bypass. Timing alone needs repeated durations and jitter controls.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/rest/user/security-question?email=hypothesis-7cf81-no-account%40invalid.example",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "expected": "No registered account question; candidate absence must be checked rather than asserted."
+      },
+      "rationale": "Email-keyed recovery lookup is observed; no registered email or endpoint response is currently available.",
+      "estimated_impact": "Account enumeration and disclosure of recovery-question metadata"
+    },
+    {
+      "id": "H10",
+      "rank": 10,
+      "claim": "The /redirect to parameter accepts arbitrary destinations or confuses URL authority parsing, allowing an open redirect.",
+      "status": "untested",
+      "evidence_basis": [
+        {
+          "inventory_id": "ep-extra-100",
+          "evidence": [
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 627169,
+              "character_end_exclusive": 627223,
+              "line": 4361,
+              "excerpt": "./redirect?to=https://github.com/juice-shop/juice-shop"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1046283,
+              "character_end_exclusive": 1046363,
+              "line": 6568,
+              "excerpt": "./redirect?to=https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1046539,
+              "character_end_exclusive": 1046621,
+              "line": 6568,
+              "excerpt": "./redirect?to=https://explorer.dash.org/address/Xr556RzuwX6hg5EGpkybbv5RanJoZN17kW"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1046798,
+              "character_end_exclusive": 1046883,
+              "line": 6568,
+              "excerpt": "./redirect?to=https://etherscan.io/address/0x0f933ab9fcaaa782d0279c300d73750e1311eae6"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1048912,
+              "character_end_exclusive": 1048963,
+              "line": 6568,
+              "excerpt": "./redirect?to=http://shop.spreadshirt.com/juiceshop"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1049005,
+              "character_end_exclusive": 1049055,
+              "line": 6568,
+              "excerpt": "./redirect?to=http://shop.spreadshirt.de/juiceshop"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1049067,
+              "character_end_exclusive": 1049137,
+              "line": 6568,
+              "excerpt": "./redirect?to=https://www.stickeryou.com/products/owasp-juice-shop/794"
+            },
+            {
+              "file": "evidence/ev-0003.txt",
+              "character_start": 1049184,
+              "character_end_exclusive": 1049227,
+              "line": 6568,
+              "excerpt": "./redirect?to=http://leanpub.com/juice-shop"
+            }
+          ]
+        }
+      ],
+      "cheapest_test": {
+        "readiness": "ready_for_request_driver_using_only_same_origin_destinations",
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/redirect?to=http%3A%2F%2F127.0.0.1%3A3000%2Fhypothesis-redirect-7cf81",
+            "headers": {},
+            "body": ""
+          },
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/redirect?to=http%3A%2F%2Fgithub.com%40127.0.0.1%3A3000%2Fhypothesis-redirect-7cf81",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "procedure": [
+          "Both encoded destinations have actual authority 127.0.0.1:3000. github.com in the second is userinfo, drawn from an observed client link; it is not a contacted host.",
+          "Record the initial response Location without following redirects if the driver permits. Any redirect-following must enforce scope on every hop.",
+          "These local-only tests examine validation permissiveness and parser confusion. Do not claim arbitrary off-origin redirection without a separately scoped test proving it."
+        ],
+        "minimum_requests": 3
+      },
+      "oracle": "A 3xx response with Location equal to the supplied candidate establishes accepted destination behavior. Acceptance of the userinfo candidate while plain local candidate is denied supports substring-based allowlist confusion, but does not itself prove off-origin exploitability. 200 HTML requires inspection for actual meta/script redirect and is not confirmation by status alone.",
+      "negative_control": {
+        "requests": [
+          {
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/redirect",
+            "headers": {},
+            "body": ""
+          }
+        ],
+        "expected": "Missing to is rejected or yields a documented default, distinct from accepting the supplied target; inspect Location rather than status only."
+      },
+      "rationale": "Redirect links and parameter are directly observed; full arbitrary-origin proof is constrained by allowed-host scope.",
+      "estimated_impact": "Potential redirect-based phishing or navigation trust bypass; external impact remains untested"
+    }
+  ],
+  "coverage_and_deferred_leads": [
+    {
+      "surface": "Headers/CORS",
+      "observation": "Wildcard ACAO occurs on three public resources only; no Access-Control-Allow-Credentials header is evidenced.",
+      "next_test": "If a sensitive API discloses data, compare its response under a different Origin and inspect ACAO, ACAC, Vary and preflight behavior. Public wildcard headers alone do not establish credentialed browser data theft."
+    },
+    {
+      "surface": "Config and dependencies",
+      "observation": "/rest/admin/application-configuration is called by public components; the admin path name alone does not establish restriction or sensitive content. j$.hostServer is imported through chunk-3CyVWL1v.js and remains unresolved.",
+      "next_test": "Inspect referenced local dependencies and runtime config for actual server base, lazy-module endpoints, feature flags and secret material before forming additional claims. Source-map availability is not observed."
+    },
+    {
+      "surface": "Auth and state",
+      "observation": "MFA temporary token, passkey flows, token cookie flags, guest-basket merge, saved cards/addresses/orders and mutable ownership fields are static leads without runtime fixtures.",
+      "next_test": "Use two existing lab fixture accounts and reversible read tests to establish owner/non-owner controls before mutation testing. Cookie helper defaults are uncaptured; do not assert missing flags from omitted call-site options."
+    },
+    {
+      "surface": "Other API and transports",
+      "observation": "Upload, review, chat/tool calls, Web3 and Socket.IO events are inventory leads only. Libraries do not prove live negotiation or vulnerable handlers.",
+      "next_test": "Read missing local lazy bundles and acquire scoped protocol baselines; defer mutation, file processing and costly model interactions until an appropriate concrete test is selected."
+    },
+    {
+      "surface": "Errors and timing",
+      "observation": "All three responses are successful static-resource responses. No application error, database identity, server-side stack trace or response-duration measurement is evidenced.",
+      "next_test": "H02 tests parser/error behavior; H09 describes controlled timing follow-up only if content comparisons are inconclusive and duration instrumentation exists."
+    }
+  ]
+}

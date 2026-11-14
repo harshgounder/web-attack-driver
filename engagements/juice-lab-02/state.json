@@ -5,8 +5,8 @@
     "127.0.0.1"
   ],
   "created": "2026-11-15T00:37:45",
-  "phase": "hypothesis",
-  "request_count": 3,
+  "phase": "done",
+  "request_count": 21,
   "max_requests": 200,
   "findings": [],
   "log": [
@@ -19,6 +19,26 @@
       "at": "2026-11-15T00:45:11",
       "event": "phase_complete",
       "phase": "inventory"
+    },
+    {
+      "at": "2026-11-15T00:49:28",
+      "event": "phase_complete",
+      "phase": "hypothesis"
+    },
+    {
+      "at": "2026-11-15T00:53:32",
+      "event": "phase_complete",
+      "phase": "test"
+    },
+    {
+      "at": "2026-11-15T00:55:56",
+      "event": "phase_complete",
+      "phase": "prove"
+    },
+    {
+      "at": "2026-11-15T00:58:02",
+      "event": "phase_complete",
+      "phase": "report"
     }
   ]
 }
