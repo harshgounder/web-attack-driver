@@ -39,6 +39,16 @@
       "at": "2026-11-15T00:17:10",
       "event": "phase_complete",
       "phase": "report"
+    },
+    {
+      "at": "2026-11-15T00:29:24",
+      "event": "phase_complete",
+      "phase": "prove"
+    },
+    {
+      "at": "2026-11-15T00:31:45",
+      "event": "phase_complete",
+      "phase": "report"
     }
   ]
 }

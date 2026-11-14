@@ -2,51 +2,51 @@
   {
     "id": "F01",
     "verdict": "SOUND",
-    "reason": "Raw evidence/ev-0007.txt returns HTTP 200 JSON with 56 products (IDs 1 through 56) for the prefixed OR 1=1 predicate; evidence/ev-0008.txt changes only that predicate to OR 1=0 and returns an empty data array. The same unmatched prefix alone also returns no products (ev-0005.txt), while ordinary apple search returns IDs 1, 24, 47 (ev-0004.txt). This matched negative control supports SQL predicate manipulation. The quote-only probe (ev-0006.txt) returns empty JSON, so database error disclosure and the precise backend parameterization mechanism are not established."
+    "reason": "evidence/ev-0003.txt contains the cited search client code. Raw responses independently establish predicate manipulation: ev-0005.txt (unmatched prefix) and ev-0008.txt (OR 1=0 negative control) return HTTP 200 JSON with data:[], while ev-0007.txt uses the same prefix and OR 1=1 and returns 56 products, IDs 1 through 56. ev-0004.txt ordinary apple search returns IDs 1,24,47. The paired URLs differ only in predicate value. This supports SQL predicate injection, not database error disclosure: ev-0006.txt quote probe returns an empty successful result, not an SQL error."
   },
   {
     "id": "F02",
     "verdict": "OVERSTATED",
-    "reason": "The exact ev-0003.txt excerpts show route query q passed through bypassSecurityTrustHtml and searchValue bound to innerHTML. This is a credible static DOM XSS data flow, but there is no captured browser execution or executable-marker result and no ordinary-text, inert-markup, or entity-escaped negative control. Fetching the shared chunk (ev-0009.txt) does not supply those controls. Missing negative-control evidence caps this finding at OVERSTATED."
+    "reason": "The cited offsets in evidence/ev-0003.txt resolve and show route query q passed to bypassSecurityTrustHtml and searchValue bound to innerHTML. This supports an unsafe static data flow. No browser execution capture or executed inert-text, inert-markup, entity-escaped negative controls exists. ev-0009.txt is only a shared JavaScript chunk, not an XSS test. Runtime DOM XSS remains unverified; missing negative controls cap this finding at OVERSTATED."
   },
   {
     "id": "F03",
     "verdict": "OVERSTATED",
-    "reason": "ev-0003.txt shows the client constructing an email-derived password and oauth:true login request, following a provider userinfo call. No raw local login response establishes that the server accepts this without independent provider validation; neither the wrong-password/oauth:true nor deterministic-password/oauth:false negative control is captured. No matching authenticated OAuth fixture is demonstrated."
+    "reason": "The cited evidence/ev-0003.txt code derives a password from reversed email and sends oauth:true to the login API, but also first obtains provider user information. Client code does not establish what the local server validates. No login response, matching OAuth fixture, wrong-password control, or oauth:false control is captured. The asserted server acceptance and resulting account access are unverified; negative controls are missing."
   },
   {
     "id": "F04",
-    "verdict": "OVERSTATED",
-    "reason": "ev-0010.txt and ev-0020.txt return HTTP 401 with 'No Authorization header was found'; ev-0011.txt returns HTTP 401 for the malformed h04-invalid token. These raw responses contradict anonymous or malformed-token access to administrative records. However, no valid ordinary-user versus admin comparison tests server-side role enforcement, so the broader role-bypass hypothesis remains unverified rather than fully refuted. The client guard in ev-0003.txt does not establish a server authorization defect."
+    "verdict": "REFUTED",
+    "reason": "The observed direct unauthenticated-access variant is contradicted by evidence/ev-0010.txt and ev-0020.txt: HTTP 401 with No Authorization header was found and no authentication records. ev-0011.txt also returns HTTP 401 and explicitly rejects h04-invalid, providing the malformed-bearer negative control. The client guard in ev-0003.txt cannot establish absent server enforcement. This verdict rejects the tested anonymous/malformed-token disclosure, not every possible role bypass: valid ordinary-user versus administrator access has not been tested."
   },
   {
     "id": "F05",
     "verdict": "OVERSTATED",
-    "reason": "ev-0003.txt shows APIs accepting object IDs and a client-supplied basket ID, which alone says nothing about server ownership checks. There are no captured authenticated cross-owner reads, independently established fixture ownership, successful own-object baseline, or nonexistent-ID negative control under the same token. The claimed access to another user's basket, address, or card is unsupported."
+    "reason": "The cited evidence/ev-0003.txt code resolves and shows requests containing basket/card IDs, which does not demonstrate a missing ownership check on the server. No captured own-object success, cross-owner response, authenticated two-user fixture, or nonexistent-ID negative control exists. Cross-user basket, address, or card disclosure is unsupported."
   },
   {
     "id": "F06",
     "verdict": "SOUND",
-    "reason": "ev-0012.txt and ev-0013.txt return HTTP 200 HTML explicitly titled 'listing directory /ftp' and 'listing directory /ftp/' and containing file links such as acquisitions.md, incident-support.kdbx, and package.json.bak. The negative control ev-0014.txt returns the ordinary SPA shell for the unique nonexistent route; its body matches ev-0001.txt, unlike the directory listings. This supports browsable directory/index exposure only. Both listing captures record curl error 18 (12 and 59 bytes missing respectively), but the captured titles and file entries directly establish listing behavior. No document contents, sensitive-data disclosure, or required access policy is established; the conditional absent-document control is unavailable because no document was fetched."
+    "reason": "evidence/ev-0002.txt discloses /ftp. ev-0012.txt and ev-0013.txt contain HTTP 200 HTML titled listing directory /ftp and /ftp/, with a file index including acquisitions.md, incident-support.kdbx and package.json.bak. The negative control ev-0014.txt returns the ordinary application shell, identical in body to ev-0001.txt, rather than a listing. This supports the browsable-index branch of the claim. Both listing captures report curl error 18 (12 and 59 bytes missing), but the listing markup is present. No document body or access-policy evidence establishes that listed documents are downloadable or confidential; the verdict covers directory/name disclosure only."
   },
   {
     "id": "F07",
     "verdict": "OVERSTATED",
-    "reason": "ev-0003.txt proves the client can send X-User-Email independently of a token. The two raw whoami captures ev-0015.txt and ev-0016.txt both return HTTP 200 with an empty user object, showing no identity change in the observed responses. Those captures omit outbound request headers, so a planned header variation cannot be treated as proof it was sent. No known-user header substitution or stable authenticated-A/conflicting-B negative control is captured. Server trust or principal override is unproven."
+    "reason": "The cited evidence/ev-0003.txt interceptor sends X-User-Email, but that does not prove the server trusts it. ev-0015.txt and ev-0016.txt both return HTTP 200 with user:{}, showing no identity assignment in those captures. They record method and URL but omit outgoing headers, so the proposed header variation cannot be independently verified from raw evidence. No existing-user spoofing test, authenticated principal-override comparison, or stable bearer identity control exists. A nonexistent-address result cannot refute all existing-user or authenticated variants; the required controls are incomplete."
   },
   {
     "id": "F08",
     "verdict": "OVERSTATED",
-    "reason": "ev-0017.txt returns HTTP 200 with {} for the synthetic email; ev-0018.txt returns HTTP 500 and a Sequelize undefined-email stack trace when email is omitted. This distinguishes input validation cases, not existing from nonexistent accounts. There is no known-existing account response or independently verified nonexistent-account comparison. Account enumeration or disclosure of account-specific recovery metadata is not established; the observed error disclosure is a separate, narrower issue."
+    "reason": "The cited evidence/ev-0003.txt code only establishes a security-question lookup. ev-0017.txt returns HTTP 200 {} for a synthetic nonexistent email. ev-0018.txt omits email and returns HTTP 500 with an undefined-email Sequelize stack trace. That difference establishes input-validation/error disclosure behavior, not account-existence discrimination. There is no known-existing-account response or recovered question to compare against the nonexistent-account control; account enumeration and recovery-metadata disclosure remain unverified."
   },
   {
     "id": "F09",
     "verdict": "OVERSTATED",
-    "reason": "Wildcard ACAO is present in raw public responses and the administrative error responses. ev-0010.txt and ev-0020.txt both return HTTP 401 with the same no-Authorization error, not private administrative data; ev-0019.txt contains public robots.txt. Outbound Origin headers are not preserved in these captures, so the intended Origin/no-Origin control is not independently established from raw evidence. No sensitive authenticated response, browser-valid cross-origin read, or credential/preflight controls establish the claimed sensitive CORS exposure."
+    "reason": "Wildcard Access-Control-Allow-Origin is present in the cited public response and in ev-0019.txt and ev-0020.txt. The administrative responses ev-0010.txt and ev-0020.txt are HTTP 401 error pages, not non-public records. Raw captures omit outgoing Origin headers, so the intended Origin/no-Origin variation is not independently recorded. No browser cross-origin read of sensitive authenticated data, valid authentication mode, or applicable credential/preflight controls exists. Public wildcard CORS alone does not establish the claimed disclosure."
   },
   {
     "id": "F10",
     "verdict": "OVERSTATED",
-    "reason": "ev-0003.txt statically constructs a password-change GET URL containing current/new/repeat values and stores a login token in a cookie and localStorage. No password-change response, actual state change, accepted ambient cookie, browser cross-site delivery, or current-password validation result is captured. Both functional baseline and wrong-current-password negative control are missing. Static URL construction alone cannot establish password-change bypass or CSRF."
+    "reason": "The cited evidence/ev-0003.txt code constructs a GET password-change URL containing current, new and repeat, and stores a token in a cookie and local storage. This supports the client transport observation only. There is no password-change response, before/after authentication evidence, ambient-cookie acceptance test, wrong-current-password negative control, or cross-site browser test. Missing current-password verification and CSRF are unverified; negative controls are missing. No mutation was performed for this review."
   }
 ]

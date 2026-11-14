@@ -15,3 +15,18 @@ tokens used
 
 [2026-11-15T00:14:27] critic rc=0 dur=90.7s
 [2026-11-15T00:17:10] executor rc=0 dur=162.8s
+[2026-11-15T00:27:42] executor rc=1 dur=69.5s
+[2026-11-15T00:27:42] stderr tail: :3000'), ('coverage', 'All currently captured files analyzed; evidence-bounded inventory, not an exhaustive enumeration of live server routes.'), ('scope', 7), ('source_manifest', 6), ('evidence_locator_convention', 'Character offsets are zero-based Unicode code-point offsets in complete UTF-8 decoded raw file, end exclusive; lines are'), ('observations', 4), ('authentication', 4), ('endpoints', 131), ('payload_and_query_caller_evidence', 22), ('client_routes', 45), ('client_route_notes', 3), ('unresolved_http_calls', 3), ('external_references', 33), ('coverage_gaps', 7), ('counts', 6), ('parameters_convention', 'Path placeholders are analyst-assigned descriptive names. Query/body names come from captured client construction. Lists')]
+FTP LINKS ['.', 'quarantine', 'acquisitions.md', 'announcement_encrypted.md', 'coupons_2013.md.bak', 'eastere.gg', 'encrypt.pyc', 'incident-support.kdbx', 'legal.md', 'package-lock.json.bak', 'package.json.bak', 'suspicious_errors.yml']
+CONFIG matches [(213021, ';for(let n of this.nodes)if(n)try{for(let t of n.cleanup??sv)t()}finally{Gt(n)}}};j$={production:!0,hostServer:`.`};cv=null;Li=class{};Rn=(()=>{class e{historyGo(t){throw new Error(``)}static ɵfac=function(r){return new(r||e)};static ɵprov=C({token:e,factory:(')]
+
+**Queuing additional FTP requests**
+**Queuing FTP document requests**
+ERROR: This content was flagged for possible cybersecurity risk. If this seems wrong, try rephrasing your request. If you’re doing authorized security work that requires more cyber permissive safeguards, apply for Daybreak access via https://platform.openai.com/settings/organization/status-and-access before retrying.
+ERROR: This content was flagged for possible cybersecurity risk. If this seems wrong, try rephrasing your request. If you’re doing authorized security work that requires more cyber permissive safeguards, apply for Daybreak access via https://platform.openai.com/settings/organization/status-and-access before retrying.
+tokens used
+39,864
+
+[2026-11-15T00:29:24] critic rc=0 dur=102.5s
+[2026-11-15T00:29:24] U07 reconciliation: 10 finding statuses aligned to critic verdicts
+[2026-11-15T00:31:45] executor rc=0 dur=140.6s

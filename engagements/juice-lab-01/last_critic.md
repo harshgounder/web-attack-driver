@@ -1,16 +1,16 @@
-Wrote [critic.json](/home/liebert511/web-attack-driver/engagements/juice-lab-01/critic.json) with all ten verdicts and evidence-based reasons, and updated [findings.json](/home/liebert511/web-attack-driver/engagements/juice-lab-01/findings.json).
+Wrote [critic.json](/home/liebert511/web-attack-driver/engagements/juice-lab-01/critic.json) with a verdict and evidence-based reason for all 10 findings. Updated only the individual finding `status` fields in [findings.json](/home/liebert511/web-attack-driver/engagements/juice-lab-01/findings.json) to match.
 
 | Finding | Verdict | Basis |
 |---|---|---|
-| F01 — SQL injection | **SOUND** | True predicate returns 56 products; the matched false predicate and unmatched-prefix baseline return none. Supports predicate manipulation; error disclosure is unproven. |
-| F02 — DOM XSS | **OVERSTATED** | Static source shows the unsafe HTML data flow, but browser execution and negative controls are missing. |
-| F03 — OAuth login bypass | **OVERSTATED** | Client password construction is visible; server acceptance and both login controls are missing. |
-| F04 — Administrative access bypass | **OVERSTATED** | Anonymous and malformed-token requests return `401`. Valid ordinary-user versus admin role enforcement remains untested. |
-| F05 — Object ownership bypass | **OVERSTATED** | Client-supplied IDs alone do not prove missing ownership checks. Cross-owner reads and controls are absent. |
-| F06 — `/ftp` exposure | **SOUND** | Captures contain directory titles and file links, distinct from the nonexistent-route SPA control. Supports directory-listing exposure only; document contents and sensitivity are unproven. Both listing captures report incomplete transfers. |
-| F07 — Identity header trust | **OVERSTATED** | Both captured identity responses contain an empty user object. Outbound headers and authenticated conflicting-identity controls are missing. |
-| F08 — Account enumeration | **OVERSTATED** | Synthetic-email and omitted-email responses differ, but no known-existing-account comparison establishes enumeration. |
-| F09 — Sensitive CORS exposure | **OVERSTATED** | Wildcard CORS is visible, but administrative responses return `401`; no sensitive browser-readable response or complete controls establish the claim. |
-| F10 — Password-change bypass / CSRF | **OVERSTATED** | Static GET URL construction does not establish a password change, ambient authentication, validation bypass, or CSRF. Required controls are missing. |
+| F01 | **SOUND** | True SQL predicate returns 56 products; the paired false predicate and unmatched baseline return none. Supports predicate manipulation, without establishing database error disclosure. |
+| F02 | **OVERSTATED** | Static flow from query input through trusted HTML to `innerHTML` exists. Browser execution and negative controls are missing. |
+| F03 | **OVERSTATED** | Client constructs a deterministic OAuth password. Server acceptance, fixture access, and negative controls are missing. |
+| F04 | **REFUTED** | Anonymous and malformed-token requests receive HTTP 401 without records. This refutes the tested direct-access variant; ordinary-user role bypass remains untested. |
+| F05 | **OVERSTATED** | Client-supplied object IDs do not establish missing ownership checks. Cross-user evidence and controls are missing. |
+| F06 | **SOUND** | `/ftp` exposes directory-listing markup distinct from the nonexistent-route control. Supports directory and filename disclosure only; document downloads and confidentiality are unverified. Both listing captures report truncated transfers. |
+| F07 | **OVERSTATED** | Both identity responses contain `user:{}`. Outgoing headers are absent from the captures, and existing-user spoofing and authenticated override controls are missing. |
+| F08 | **OVERSTATED** | Nonexistent-email and omitted-email responses demonstrate different input handling. No existing-account comparison establishes enumeration or recovery-metadata disclosure. |
+| F09 | **OVERSTATED** | Wildcard CORS is observed, but no sensitive authenticated browser read is demonstrated. The administrative response is HTTP 401. |
+| F10 | **OVERSTATED** | Client code constructs a GET password-change request. Password mutation, ambient authentication, current-password bypass, and CSRF lack runtime evidence and controls. |
 
-Verified that all referenced evidence paths and excerpts resolve. **Only the ten per-finding `status` values changed in `findings.json`**; all other content was preserved. The result is **2 SOUND, 8 OVERSTATED, 0 REFUTED**.
+Verification passed: both JSON files parse, all 10 statuses match their verdicts, all 24 cited evidence excerpts resolve and match, and every non-status value in `findings.json` remains unchanged. No network requests or application mutations were performed.

@@ -235,6 +235,39 @@ def cmd_run(name, max_loops=6):
                 "findings.json statuses only per your verdicts.",
                 "last_critic.md")
             print(verdict[:800])
+            # U07 fix: driver-owned reconciliation. The critic's job is the verdicts
+            # in critic.json; the driver applies them to findings.json mechanically
+            # so a stale findings.json can never reach the report phase again.
+            d = eng_dir(name)
+            cj, fj = d / "critic.json", d / "findings.json"
+            if cj.exists() and fj.exists():
+                try:
+                    crit = json.loads(cj.read_text())
+                    crit_items = crit if isinstance(crit, list) else crit.get("verdicts", [])
+                    vmap = {str(v.get("id")): str(v.get("verdict", "")).upper()
+                            for v in crit_items if isinstance(v, dict)}
+                    fdata = json.loads(fj.read_text())
+                    flist = fdata if isinstance(fdata, list) else fdata.get("findings", [])
+                    changed = 0
+                    for fitem in flist:
+                        if not isinstance(fitem, dict):
+                            continue
+                        fid = str(fitem.get("id", ""))
+                        if fid in vmap:
+                            new_status = {"SOUND": "proven", "REFUTED": "refuted"}.get(
+                                vmap[fid], "overstated")
+                            if fitem.get("status") != new_status:
+                                fitem["status"] = new_status
+                                fitem["verdict_source"] = "critic.json (driver-applied)"
+                                changed += 1
+                    if isinstance(fdata, dict):
+                        fdata["critic_reconciled_at"] = now()
+                    fj.write_text(json.dumps(fdata, indent=2))
+                    logline(name, "U07 reconciliation: " + str(changed) + " finding statuses aligned to critic verdicts")
+                    print("  U07: " + str(changed) + " statuses reconciled from critic.json")
+                except Exception as e:
+                    logline(name, "U07 reconciliation failed: " + repr(e))
+                    print("  U07 WARN: reconciliation failed: " + repr(e))
         idx = PHASES.index(phase)
         s = load_state(name)
         s["phase"] = PHASES[idx + 1] if idx + 1 < len(PHASES) else "done"

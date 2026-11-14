@@ -1,11 +1,8 @@
 Wrote and verified [report.md](/home/liebert511/web-attack-driver/engagements/juice-lab-01/report.md).
 
-The report contains three evidence-supported findings, each with evidence paths, an explicit oracle result, control results, impact limits, and remediation:
+It contains only the two proven findings from `findings.json`, each with evidence paths, an explicit oracle result, a control result, demonstrated impact, and limitations:
 
-- **SQL predicate injection in product search — Medium:** the true predicate returned 56 products; the false predicate and matching prefix baseline each returned none.
-- **Directory index exposure at `/ftp` — Low:** both route variants exposed file names and metadata. The report documents both transfer truncation errors and limits the claim to the captured listing; document contents were not retrieved.
-- **Verbose recovery-endpoint error disclosure — Low:** omitting `email` exposed an ORM stack trace and internal paths. This is explicitly distinguished from the unproven account-enumeration hypothesis.
+- **F01 — SQL predicate injection in product search:** The true predicate returns 56 products, IDs 1–56. The matched false predicate and unmatched-prefix baseline return empty arrays. The report makes no claim of credential extraction or broader database compromise.
+- **F06 — Browsable `/ftp` directory index:** Both slash variants expose listing markup and filenames. The nonexistent-route control returns the ordinary application shell. Both listing captures have curl truncation warnings, which the report preserves; document downloadability and confidentiality remain unproven.
 
-All ten source candidates were reconciled with the 20 response files. Report links, result counts, product IDs, control comparisons, and 12 evidence hashes were checked against the raw files.
-
-No requests were queued or sent, and no findings, evidence, or driver state were changed. The report-phase deliverable is complete; stopping here.
+Verified all 40 local links and the evidence-manifest hashes. No network requests were made or queued. The report-phase deliverable is complete, and execution has stopped.

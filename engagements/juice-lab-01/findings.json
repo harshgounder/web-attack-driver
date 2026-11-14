@@ -408,7 +408,7 @@
       "hypothesis_id": "H01",
       "rank": 1,
       "title": "The product search q parameter may reach an SQL expression without parameterization, allowing predicate manipulation or database error disclosure.",
-      "status": "SOUND",
+      "status": "proven",
       "validation_state": "response_pending",
       "severity": null,
       "severity_reason": "Impact and server/browser behavior are unverified; no confirmed severity assigned.",
@@ -442,14 +442,15 @@
       "limitations": [
         "Added distinctive-prefix baseline and prefixed true/false predicates; original empty-prefix pair could both match LIKE wildcards. Compare exact IDs/counts and errors; a 500 alone is insufficient.",
         "Only the client request construction is observed. Backend language, database, query construction, and actual results are unknown."
-      ]
+      ],
+      "verdict_source": "critic.json (driver-applied)"
     },
     {
       "id": "F02",
       "hypothesis_id": "H02",
       "rank": 2,
       "title": "The search route may permit DOM XSS because attacker-controlled hash-query q is explicitly trusted as HTML and bound to innerHTML.",
-      "status": "OVERSTATED",
+      "status": "overstated",
       "validation_state": "static_trace_observed_runtime_unverified",
       "severity": null,
       "severity_reason": "Impact and server/browser behavior are unverified; no confirmed severity assigned.",
@@ -494,14 +495,15 @@
         "Only configuration chunk retrieval queued. Raw HTTP cannot execute JavaScript; no fragment request or browser proof. Executability, runtime policy and external-resource containment remain unverified.",
         "Browser execution and CSP enforcement are unobserved. No Content-Security-Policy response header appears in the three captured responses, but uncaptured assets or meta policy still need review.",
         "No browser action or executable payload is queued in this phase."
-      ]
+      ],
+      "verdict_source": "critic.json (driver-applied)"
     },
     {
       "id": "F03",
       "hypothesis_id": "H03",
       "rank": 3,
       "title": "The local OAuth login branch may accept a deterministic email-derived password and oauth:true without independently validating provider identity, enabling login to a matching OAuth fixture.",
-      "status": "OVERSTATED",
+      "status": "overstated",
       "validation_state": "deferred_missing_fixture",
       "severity": null,
       "severity_reason": "Impact and server/browser behavior are unverified; no confirmed severity assigned.",
@@ -544,14 +546,15 @@
         "No existing OAuth fixture/email or provider validation evidence; no login, registration or external OAuth request queued.",
         "Only frontend behavior is established. The captured frontend calls external Google userinfo, but no external call is allowed in this assessment.",
         "Do not register accounts or invoke the external OAuth provider for this hypothesis. Login POST is session creation, not authorization for account modification."
-      ]
+      ],
+      "verdict_source": "critic.json (driver-applied)"
     },
     {
       "id": "F04",
       "hypothesis_id": "H04",
       "rank": 4,
       "title": "Administrative authentication details may be readable directly without the server enforcing the role restriction visible in the client route guard.",
-      "status": "OVERSTATED",
+      "status": "refuted",
       "validation_state": "response_pending",
       "severity": null,
       "severity_reason": "Impact and server/browser behavior are unverified; no confirmed severity assigned.",
@@ -589,14 +592,15 @@
       "limitations": [
         "Anonymous and malformed-bearer controls queued; ordinary-user and authorized-admin baselines lack tokens. Status alone does not establish data exposure.",
         "Client guards only establish UI restrictions. There are no captured administrative API responses. Public configuration/version routes are not automatically sensitive because their names contain admin."
-      ]
+      ],
+      "verdict_source": "critic.json (driver-applied)"
     },
     {
       "id": "F05",
       "hypothesis_id": "H05",
       "rank": 5,
       "title": "Read APIs may trust client-supplied basket or object IDs without checking ownership, allowing a user to read another fixture user\u2019s basket, address, or card.",
-      "status": "OVERSTATED",
+      "status": "overstated",
       "validation_state": "deferred_missing_fixtures",
       "severity": null,
       "severity_reason": "Impact and server/browser behavior are unverified; no confirmed severity assigned.",
@@ -638,14 +642,15 @@
       "limitations": [
         "No authenticated A/B fixtures or known object ownership; no guessed object IDs queued. Client IDs alone do not establish IDOR.",
         "No tokens, owned object IDs, or fixture ownership records exist in supplied capture. Do not invent credentials, infer owners from numeric adjacency, create orders, or mutate baskets."
-      ]
+      ],
+      "verdict_source": "critic.json (driver-applied)"
     },
     {
       "id": "F06",
       "hypothesis_id": "H06",
       "rank": 6,
       "title": "The /ftp path disclosed by robots.txt may expose a browsable file index or unauthenticated documents that should require access control.",
-      "status": "SOUND",
+      "status": "proven",
       "validation_state": "response_pending",
       "severity": null,
       "severity_reason": "Impact and server/browser behavior are unverified; no confirmed severity assigned.",
@@ -684,14 +689,15 @@
       "limitations": [
         "Directory/slash/fallback controls queued. Fetch a small nonexecutable document only after its name is actually observed; document sensitivity remains unknown.",
         "robots.txt is a discovery hint, not proof of access control or a confidentiality classification. No /ftp response exists yet."
-      ]
+      ],
+      "verdict_source": "critic.json (driver-applied)"
     },
     {
       "id": "F07",
       "hypothesis_id": "H07",
       "rank": 7,
       "title": "The server may treat the client-controlled X-User-Email header as identity, or let it override the authenticated principal.",
-      "status": "OVERSTATED",
+      "status": "overstated",
       "validation_state": "response_pending",
       "severity": null,
       "severity_reason": "Impact and server/browser behavior are unverified; no confirmed severity assigned.",
@@ -729,14 +735,15 @@
       "limitations": [
         "Anonymous and nonexistent-email controls queued; no known-user identity claim can be established from header echo alone. Authenticated conflicting-principal test awaits fixtures.",
         "The interceptor proves header transmission only. No server trust in the header has been observed."
-      ]
+      ],
+      "verdict_source": "critic.json (driver-applied)"
     },
     {
       "id": "F08",
       "hypothesis_id": "H08",
       "rank": 8,
       "title": "The unauthenticated password-recovery security-question lookup may disclose account existence or recovery metadata through distinct responses.",
-      "status": "OVERSTATED",
+      "status": "overstated",
       "validation_state": "partial_controls_pending_missing_positive_fixture",
       "severity": null,
       "severity_reason": "Impact and server/browser behavior are unverified; no confirmed severity assigned.",
@@ -767,14 +774,15 @@
       "limitations": [
         "Only synthetic nonexistent and omitted-email controls queued; no known-existing fixture available. Cannot establish enumeration without positive comparison. Synthetic address has not been independently confirmed absent.",
         "No recovery responses or existing account fixture email are provided. Do not invoke reset-password or guess security answers."
-      ]
+      ],
+      "verdict_source": "critic.json (driver-applied)"
     },
     {
       "id": "F09",
       "hypothesis_id": "H09",
       "rank": 9,
       "title": "Wildcard CORS observed on public assets may also make non-public API data readable to an unrelated web origin under a browser-valid authentication mode.",
-      "status": "OVERSTATED",
+      "status": "overstated",
       "validation_state": "partial_controls_pending",
       "severity": null,
       "severity_reason": "Impact and server/browser behavior are unverified; no confirmed severity assigned.",
@@ -812,14 +820,15 @@
       "limitations": [
         "Origin-header public/API comparisons queued and share H04 no-Origin baseline. No cookie fixture, browser-valid credentialed read, SameSite or preflight evidence. Wildcard alone is not a sensitive CORS flaw.",
         "Only three public responses have CORS evidence. No API CORS, cookie authentication, credential allowance, browser read, or OPTIONS evidence exists. Origin strings are header values, not destinations; do not contact example.invalid."
-      ]
+      ],
+      "verdict_source": "critic.json (driver-applied)"
     },
     {
       "id": "F10",
       "hypothesis_id": "H10",
       "rank": 10,
       "title": "The GET password-change API may accept ambient authentication and mutate a password without current-password verification or cross-site request protection.",
-      "status": "OVERSTATED",
+      "status": "overstated",
       "validation_state": "static_request_construction_observed_mutation_excluded",
       "severity": null,
       "severity_reason": "Impact and server/browser behavior are unverified; no confirmed severity assigned.",
@@ -855,7 +864,8 @@
         "Static unsafe transport candidate only. No actual request, secret logging, missing current-password validation, ambient-cookie acceptance or CSRF established. Mutation excluded by scope.",
         "GET does not mean read-only: this endpoint can change account state and is excluded from the current executable queue. No endpoint-specific mutation authorization exists.",
         "A successful cookie whoami prerequisite does not prove password-change cookie acceptance or CSRF. URL query secrets may enter logs/history, but no such leakage has been captured."
-      ]
+      ],
+      "verdict_source": "critic.json (driver-applied)"
     }
   ],
   "coverage_gaps": [
@@ -872,5 +882,6 @@
     "Compare ftp routes with random-path HTML; only then select an observed small document and absent-basename control.",
     "Inspect retrieved shared configuration without executing it or following external destinations.",
     "Authenticated ownership, OAuth, browser DOM execution and state mutation tests remain deferred as specified per candidate."
-  ]
+  ],
+  "critic_reconciled_at": "2026-11-15T00:29:24"
 }
