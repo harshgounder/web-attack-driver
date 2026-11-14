@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "phase": "capture",
+  "status": "incomplete_awaiting_driver_evidence",
+  "target": "http://127.0.0.1:3000",
+  "scope": {
+    "source": "scope.txt",
+    "allowed_hosts": [
+      "127.0.0.1"
+    ],
+    "max_requests": 200,
+    "minimum_request_interval_seconds": 1.5,
+    "methods_queued": [
+      "GET"
+    ],
+    "destructive_methods_authorized": false
+  },
+  "inputs_read": {
+    "scope": "scope.txt",
+    "state": "state.json",
+    "capture_files": [],
+    "evidence_files": []
+  },
+  "observations": [
+    {
+      "source": "state.json",
+      "fact": "The recorded phase is capture and request_count is 0. This is driver state, not proof that a queued request has executed."
+    },
+    {
+      "source": "filesystem: capture/ and evidence/",
+      "fact": "Both directories contained no files when initially inspected; no raw response evidence was available at the final evidence check before writing this deliverable."
+    },
+    {
+      "source": "requests.jsonl",
+      "fact": "Three request plan lines were appended. Execution, response status, content, timing, and driver rate-limit enforcement have not been observed."
+    }
+  ],
+  "flows": [
+    {
+      "id": "public-01",
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 1,
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/",
+        "headers": {},
+        "body": ""
+      },
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "response_observations": [],
+      "what_response_teaches": null,
+      "capture_questions": [
+        "Identify document status, response headers, base URL, script and stylesheet references, icons, manifests, inline configuration, and initial client state.",
+        "Separate directly observed markup from runtime behavior that requires subsequent evidence."
+      ]
+    },
+    {
+      "id": "public-02",
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 2,
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/robots.txt",
+        "headers": {},
+        "body": ""
+      },
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "response_observations": [],
+      "what_response_teaches": null,
+      "capture_questions": [
+        "Identify any published crawler directives and referenced paths.",
+        "Treat directives as discovery information, not access controls or proof of endpoint accessibility."
+      ]
+    },
+    {
+      "id": "public-03",
+      "request_plan": {
+        "file": "requests.jsonl",
+        "line": 3,
+        "method": "GET",
+        "url": "http://127.0.0.1:3000/main.js",
+        "headers": {},
+        "body": ""
+      },
+      "execution_status": "queued_unconfirmed",
+      "response_evidence": null,
+      "response_observations": [],
+      "what_response_teaches": null,
+      "capture_questions": [
+        "Determine whether this exact bundle path exists; its name is user-specified and has not been confirmed by HTML.",
+        "If JavaScript is returned, capture asset references, route and API strings, authentication and storage handling, configuration, and source-map references as leads requiring validation."
+      ]
+    }
+  ],
+  "referenced_assets": {
+    "status": "undiscovered",
+    "reason": "No home-page or bundle response is available; no asset references can be asserted or followed from evidence."
+  },
+  "coverage": {
+    "public_document": "queued",
+    "robots": "queued",
+    "main_js_exact_path": "queued_unconfirmed_path",
+    "referenced_assets": "pending_response_discovery",
+    "api": "not_observed",
+    "auth_flow": "not_observed",
+    "client_state_handling": "not_observed",
+    "response_headers": "not_observed",
+    "errors": "not_observed",
+    "timing": "not_observed"
+  },
+  "findings": [],
+  "limitations": [
+    "No application response exists in evidence/ at capture time. No application behavior or vulnerability is established.",
+    "No direct network probing was performed; all probes use the requested append-only request-plan mechanism.",
+    "A hash-routed SPA route, API string, storage key, or source-map reference cannot be inferred without returned content."
+  ],
+  "next_steps": [
+    "Have the driver execute the queued requests within scope rate and request limits and save raw responses under evidence/.",
+    "Read every returned response, record status and headers separately from body facts, and link each observation to its evidence file.",
+    "Discover referenced assets from returned HTML and JavaScript, resolve URLs against observed document/base URLs, and queue only allowed-host GET requests.",
+    "Inspect returned scripts and assets for routes, APIs, auth and state handling, configuration, errors, and source maps; distinguish static leads from verified runtime behavior."
+  ]
+}

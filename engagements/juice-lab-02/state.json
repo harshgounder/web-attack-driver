@@ -1,0 +1,19 @@
+{
+  "name": "juice-lab-02",
+  "target": "http://127.0.0.1:3000",
+  "scope_hosts": [
+    "127.0.0.1"
+  ],
+  "created": "2026-11-15T00:37:45",
+  "phase": "inventory",
+  "request_count": 3,
+  "max_requests": 200,
+  "findings": [],
+  "log": [
+    {
+      "at": "2026-11-15T00:39:18",
+      "event": "phase_complete",
+      "phase": "capture"
+    }
+  ]
+}

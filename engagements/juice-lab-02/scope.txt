@@ -1,0 +1,5 @@
+target: http://127.0.0.1:3000
+allowed hosts: 127.0.0.1
+authorized by: operator (user)
+recorded: 2026-11-15T00:37:45
+rules: rate<=1req/1.5s, hard cap 200 requests, no destructive methods unless per-endpoint authorized.
