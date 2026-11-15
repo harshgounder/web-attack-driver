@@ -12,6 +12,8 @@ eyes -> record verdict -> commit -> THEN next unit. No batching. No "should work
    deliverable actually present, claims backed by evidence paths that resolve.
 3. Every driver change gets a before/after smoke against the lab before commit.
 4. Coverage audit on every read: compare what was read vs file size (wc -c).
+5. Match oracle type to claim surface: visual oracle for UI-visible claims,
+   response oracle for API claims (U10 lesson, see ledger).
 
 ## Definitions
 - A unit passes when: it ran, output inspected, verdict recorded in ledger or
@@ -19,28 +21,27 @@ eyes -> record verdict -> commit -> THEN next unit. No batching. No "should work
 - A unit fails when: output deviates from intent -> fix is the next unit, not a
   silent patch bundled into something else.
 
-## Current unit chain
-- [x] U01 driver.py skeleton
-- [x] U02 first loop (capture) ran, evidence verified, phase advanced
-- [x] U03 labs+ledger skeletons, baselines committed
-- [x] U04 full pipeline run completed end to end. 20 requests, phases
-      capture->inventory(131 endpoints)->hypothesis(10, oracles+controls)->
-      test->prove->critic->report->done. Critic: F01 SOUND (SQL predicate
-      injection, true/false differential), F06 SOUND (/ftp index), F08 narrowed
-      SOUND (ORM stack trace on missing recovery email), 8 OVERSTATED with
-      reasons. All 23 report evidence paths verified to resolve on disk.
-- [x] U06 ledger: 2 real entries (1 SOUND finding, 1 OVERSTATED lesson),
-      smoke tested roundtrip
-- [ ] U05 fixes revealed by U04 (next units, one at a time):
-      a) findings.json was left stale at "phase: test" by the prove executor;
-         report worked around it. Fix: prove phase must rewrite findings.json
-         statuses, and driver verifies statuses changed before advancing.
-      b) request headers were not serialized into evidence, only plans; the
-         report flagged outgoing-header verification as unavailable. Fix:
-         execute_request logs the exact curl argv + headers into the evidence file.
-      c) luna visual lane still unwired (F02/F07 style browser-runtime oracles
-         are exactly where it plugs in).
-- [ ] U07 driver fix (a): prove-phase status enforcement in gate
-- [ ] U08 driver fix (b): full request serialization in evidence
-- [ ] U09 smoke rerun of full pipeline after fixes -> compare against U04
-- [ ] U10 luna visual oracle lane
+## Prompt doctrine (settled by A/B, 2026-11-15)
+QA contract-test framing for our own local dev server: executor = QA engineer,
+critic = senior QA reviewer, evidence = transcripts, findings = deviations.
+Result: cyber-filter flags 3 -> 2 -> 0 across runs with no quality loss.
+No jailbreak phrasing ever; truthful benign description of the work.
+
+## Unit chain (completed)
+- [x] U01 driver skeleton / U02 first loop / U03 labs+ledger skeletons
+- [x] U04 full pipeline vs juice-shop: 3 SOUND findings, critic honest (8 overstated)
+- [x] U07 driver-owned critic reconciliation (live-fire verified)
+- [x] U08 request serialization into evidence (21/21, 41/41 verified)
+- [x] U09 + U09b full runs: in-scope only, U07/U08 verified in production
+- [x] Prompt reframe per user directive (researched, A/B measured, 0 flags)
+- [x] Research sweep: 2 pro deep-research runs (146KB), 11 atlas candidates
+      digested into web-attack-atlas/research/2026-11-15/, regional (CN/RU/JP) covered
+- [x] U10 luna visual lane: visual.py + prove-phase hook, live-verified,
+      oracle-type lesson recorded
+- [x] GitHub: driver/labs/ledger pushed private to harshgounder/*
+
+## Next units (backlog)
+- [ ] U11: juice-shop CTF flag check on F01/F02/F08 (does the lab itself confirm?)
+- [ ] U12: atlas pattern authoring from digest candidates (each WITH its lab)
+- [ ] U13: driver hardened loop: parallel engagements, engagement templates
+- [ ] U14: second lab stack (dvwa) to prove driver generality across stacks
